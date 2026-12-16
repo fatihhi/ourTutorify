@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Pantau Belajar Anak — ourTutorify</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/frontend/style.css" />
+  <link rel="stylesheet" href="/frontend/parent.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- 1. Gerbang PIN: satu-satunya tampilan sebelum PIN dimasukkan -->
+  <main id="gate" class="gate d-none">
+    <div class="gate-blob one" aria-hidden="true"></div>
+    <div class="gate-blob two" aria-hidden="true"></div>
+
+    <a class="brand-mark gate-brand" href="/frontend/parent.html" aria-label="ourTutorify">
+      <span class="brand-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 4 2.5 8.8 12 13.6l9.5-4.8L12 4Z"/><path d="M6.5 11.2v4.3c0 1.4 2.5 2.9 5.5 2.9s5.5-1.5 5.5-2.9v-4.3"/><path d="M21.5 8.8v5"/>
+        </svg>
+      </span>
+      <span class="brand-text"><span class="brand-our">our</span><span class="brand-main">Tutorify</span></span>
+    </a>
+
+    <div class="gate-center">
+      <div class="gate-card">
+        <h1 class="gate-title">Pantau belajar anak Anda</h1>
+        <p class="gate-sub">Masukkan PIN dari tutor untuk melihat kehadiran, nilai, materi, dan tagihan les anak.</p>
+
+        <form id="pinForm" novalidate>
+          <label for="pinInput" class="pin-label">PIN anak</label>
+          <input id="pinInput" class="pin-input" type="text" inputmode="text" autocomplete="off" autocapitalize="characters"
+                 spellcheck="false" maxlength="10" placeholder="••••••" aria-describedby="pinError" required />
+          <div id="pinError" class="text-danger small mt-2 d-none" role="alert"></div>
+          <button type="submit" class="btn btn-olive w-100 py-2 mt-3" id="pinSubmit">Lihat perkembangan</button>
+        </form>
+
+        <p class="gate-note">PIN terdiri dari 6 huruf dan angka. Belum punya? Minta ke tutor anak Anda.</p>
+        <p class="gate-switch">Anda seorang tutor? <a href="/frontend/index.html">Masuk sebagai tutor</a></p>
+      </div>
+    </div>
+  </main>
+
+  <!-- 2. Dasbor orang tua: hanya baca -->
+  <div id="app" class="d-none">
+    <nav class="navbar navbar-custom sticky-top py-2">
+      <div class="container">
+        <a class="navbar-brand brand-mark me-3" href="/frontend/parent.html" aria-label="ourTutorify">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 4 2.5 8.8 12 13.6l9.5-4.8L12 4Z"/><path d="M6.5 11.2v4.3c0 1.4 2.5 2.9 5.5 2.9s5.5-1.5 5.5-2.9v-4.3"/><path d="M21.5 8.8v5"/>
+            </svg>
+          </span>
+          <span class="brand-text d-none d-sm-inline"><span class="brand-our">our</span><span class="brand-main">Tutorify</span></span>
+        </a>
+        <div class="d-flex align-items-center gap-2 ms-auto">
+          <button type="button" class="btn btn-sm btn-outline-dark rounded-pill" data-bs-toggle="modal" data-bs-target="#addPinModal">+ Anak lain</button>
+          <button type="button" class="btn btn-sm btn-outline-dark rounded-pill" id="logoutBtn">Keluar</button>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-4 pb-5">
+      <div id="childPills" class="child-pills mb-3 d-none" role="tablist" aria-label="Pilih anak"></div>
+
+      <div id="loadError" class="alert alert-danger d-none" role="alert"></div>
+
+      <!-- Kepala: identitas anak -->
+      <header class="child-head">
+        <div>
+          <span class="badge-readonly">Hanya lihat</span>
+          <h1 class="child-name" id="childName">Memuat…</h1>
+          <p class="child-meta" id="childMeta"></p>
+        </div>
+      </header>
+
+      <!-- Ringkasan -->
+      <section class="row g-3 mb-4" aria-label="Ringkasan">
+        <div class="col-6 col-lg-3"><div class="card-clean stat-card">
+          <div class="stat-label">Kehadiran</div>
+          <div class="stat-number" id="statRate">—</div>
+          <div class="stat-sub" id="statRateSub"></div>
+        </div></div>
+        <div class="col-6 col-lg-3"><div class="card-clean stat-card">
+          <div class="stat-label">Les bulan ini</div>
+          <div class="stat-number" id="statMonth">—</div>
+          <div class="stat-sub" id="statMonthSub"></div>
+        </div></div>
+        <div class="col-6 col-lg-3"><div class="card-clean stat-card">
+          <div class="stat-label">Rata-rata nilai</div>
+          <div class="stat-number" id="statGrade">—</div>
+          <div class="stat-sub" id="statGradeSub"></div>
+        </div></div>
+        <div class="col-6 col-lg-3"><div class="card-clean stat-card">
+          <div class="stat-label">Tagihan</div>
+          <div class="stat-number" id="statBill">—</div>
+          <div class="stat-sub" id="statBillSub"></div>
+        </div></div>
+      </section>
+
+      <!-- Grafik -->
+      <section class="row g-3 mb-4" aria-label="Grafik">
+        <div class="col-lg-6"><div class="card-clean">
+          <h2 class="h6 fw-semibold mb-3">Perkembangan nilai</h2>
+          <div class="chart-box"><canvas id="gradeChart" aria-label="Grafik perkembangan nilai" role="img"></canvas></div>
+          <p class="text-secondary small mb-0 mt-2 d-none" id="gradeChartEmpty">Belum ada nilai yang dicatat.</p>
+        </div></div>
+        <div class="col-lg-6"><div class="card-clean">
+          <h2 class="h6 fw-semibold mb-3">Kehadiran 6 bulan terakhir</h2>
+          <div class="chart-box"><canvas id="attChart" aria-label="Grafik kehadiran per bulan" role="img"></canvas></div>
+          <p class="text-secondary small mb-0 mt-2 d-none" id="attChartEmpty">Belum ada riwayat les.</p>
+        </div></div>
+      </section>
+
+      <!-- Riwayat les -->
+      <section class="card-clean mb-4" aria-labelledby="hAtt">
+        <div class="d-flex justify-content-between align-items-baseline flex-wrap gap-2 mb-2">
+          <h2 class="h6 fw-semibold mb-0" id="hAtt">Riwayat les</h2>
+          <span class="text-secondary small" id="attCount"></span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead><tr><th>Tanggal</th><th>Materi yang dipelajari</th><th>Status</th><th class="text-end"><span class="visually-hidden">Foto</span></th></tr></thead>
+            <tbody id="attBody"></tbody>
+          </table>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-dark rounded-pill mt-3 d-none" id="attMore"></button>
+      </section>
+
+      <!-- Nilai -->
+      <section class="card-clean mb-4" aria-labelledby="hGrade">
+        <h2 class="h6 fw-semibold mb-2" id="hGrade">Daftar nilai</h2>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead><tr><th>Judul</th><th>Tanggal</th><th class="text-end">Nilai</th><th class="text-end">Bobot</th></tr></thead>
+            <tbody id="gradeBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Materi -->
+      <section class="mb-4" aria-labelledby="hMat">
+        <h2 class="h6 fw-semibold mb-2" id="hMat">Materi dari tutor</h2>
+        <div class="row g-3" id="matList"></div>
+      </section>
+
+      <!-- Tagihan -->
+      <section class="card-clean mb-4" aria-labelledby="hPay">
+        <h2 class="h6 fw-semibold mb-2" id="hPay">Tagihan les</h2>
+        <div id="payList"></div>
+        <div class="bank-box mt-3 d-none" id="bankBox">
+          <div class="small text-secondary">Transfer ke rekening tutor</div>
+          <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+            <div>
+              <div class="fw-semibold" id="bankLine"></div>
+              <div class="small text-secondary" id="bankHolder"></div>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-dark rounded-pill ms-auto" id="copyBank">Salin nomor</button>
+          </div>
+        </div>
+        <p class="small text-secondary mt-3 mb-0">Setelah transfer, tekan &ldquo;Saya sudah transfer&rdquo;. Tutor akan memeriksa lalu menandai tagihan lunas.</p>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: tambah anak lain -->
+  <div class="modal fade" id="addPinModal" tabindex="-1" aria-labelledby="addPinTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4">
+        <form id="addPinForm" novalidate>
+          <div class="modal-header">
+            <h5 class="modal-title fw-semibold" id="addPinTitle">Tambah anak lain</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+          </div>
+          <div class="modal-body">
+            <p class="small text-secondary">Punya lebih dari satu anak yang les? Masukkan PIN anak berikutnya.</p>
+            <label for="addPinInput" class="pin-label">PIN anak</label>
+            <input id="addPinInput" class="pin-input" type="text" autocomplete="off" autocapitalize="characters"
+                   spellcheck="false" maxlength="10" placeholder="••••••" required />
+            <div id="addPinError" class="text-danger small mt-2 d-none" role="alert"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-dark rounded-pill" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-olive">Tambahkan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: foto bukti les -->
+  <div class="modal fade" id="photoModal" tabindex="-1" aria-labelledby="photoTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content rounded-4">
+        <div class="modal-header">
+          <h5 class="modal-title fw-semibold" id="photoTitle">Foto les</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body text-center">
+          <img id="photoImg" alt="Foto bukti les" class="img-fluid rounded-3" />
+          <p class="small text-secondary mt-2 mb-0" id="photoCaption"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/frontend/parent.js"></script>
+</body>
+</html>

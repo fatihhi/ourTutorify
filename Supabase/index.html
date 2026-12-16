@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ourTutorify — Manajemen Les Privat</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #ffffff;
+      --bg-soft: #f7f8f5;
+      --olive: #4b5c1f;
+      --olive-dark: #384615;
+      --ink: #141414;
+      --muted: #5f635c;
+      --border: #e5e7e0;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .navbar-custom {
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(6px);
+    }
+
+    .btn-olive {
+      background-color: var(--olive);
+      color: #fff;
+      border-radius: 999px;
+      padding: 0.55rem 1.35rem;
+      font-weight: 500;
+      border: none;
+    }
+
+    .btn-olive:hover {
+      background-color: var(--olive-dark);
+      color: #fff;
+    }
+
+    .hero-title {
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+    }
+
+    .hero-media-frame {
+      border-radius: 18px;
+      overflow: hidden;
+      max-height: 440px;
+      border: 1px solid var(--border);
+    }
+
+    .hero-media-frame img {
+      width: 100%;
+      height: 440px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .section-block {
+      padding: 4.5rem 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .card-clean {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      height: 100%;
+    }
+
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 600;
+      color: var(--olive);
+    }
+
+    .footer-guide {
+      background-color: var(--bg-soft);
+      border-top: 1px solid var(--border);
+      padding: 3.5rem 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Top Navigation: Kanan atas Login/Signup -> berubah menjadi Profil saat masuk -->
+  <nav class="navbar navbar-expand-lg navbar-custom sticky-top py-3">
+    <div class="container">
+      <a class="navbar-brand fw-semibold fs-4 text-dark" href="#">ourTutorify</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav mx-auto gap-lg-3">
+          <li class="nav-item"><a class="nav-link text-dark" href="#visi-misi">Visi & Misi</a></li>
+          <li class="nav-item"><a class="nav-link text-dark" href="#absensi-chart">Absensi & Chart</a></li>
+          <li class="nav-item"><a class="nav-link text-dark" href="#materi-pdf">Materi PDF</a></li>
+          <li class="nav-item"><a class="nav-link text-dark" href="#pembayaran">Pembayaran</a></li>
+        </ul>
+        <div id="accountActionArea">
+          <button class="btn btn-olive" data-bs-toggle="modal" data-bs-target="#authModal" id="topAuthBtn">
+            Login / Signup
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 2. Hero Visi & Misi + Gambar Latar di Bawah Judul -->
+  <header id="visi-misi" class="container pt-5 pb-4">
+    <div class="row justify-content-center text-center mb-4">
+      <div class="col-lg-10">
+        <h1 class="hero-title mb-3">Belajar privat lebih terarah, transparan, dan bertumbuh.</h1>
+        <p class="text-secondary fs-5 mx-auto mb-2" style="max-width: 760px;">
+          <strong>Visi:</strong> Menjadi ruang pendampingan belajar privat yang menumbuhkan kemandirian akademik murid dengan komunikasi yang terbuka antara guru dan orang tua.
+        </p>
+        <p class="text-secondary fs-6 mx-auto" style="max-width: 760px;">
+          <strong>Misi:</strong> Menyediakan catatan kehadiran bulanan, materi belajar terstruktur, grafik perkembangan, serta alur administrasi dan pembayaran yang jelas.
+        </p>
+      </div>
+    </div>
+
+    <div class="hero-media-frame">
+      <img
+        src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=80"
+        alt="Pemandangan alam hijau untuk latar visi misi ourTutorify"
+      />
+    </div>
+  </header>
+
+  <!-- 3. Absensi Bulan Ini & Bulan Lalu + Tampilan Chart -->
+  <section id="absensi-chart" class="section-block">
+    <div class="container">
+      <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+        <div>
+          <span class="text-uppercase small fw-semibold" style="color: var(--olive);">Rekap & Visualisasi</span>
+          <h2 class="fw-semibold mt-1 mb-0">Absensi Bulan Ini & Bulan Lalu</h2>
+        </div>
+        <div class="btn-group" role="group">
+          <button type="button" class="btn btn-sm btn-outline-dark active" onclick="switchViewMode('guru', this)">Tampilan Guru</button>
+          <button type="button" class="btn btn-sm btn-outline-dark" onclick="switchViewMode('ortu', this)">Tampilan Orang Tua</button>
+        </div>
+      </div>
+
+      <div class="row g-4 mb-4">
+        <div class="col-md-4">
+          <div class="card-clean">
+            <div class="text-secondary small">Kehadiran Bulan Ini</div>
+            <div class="stat-number my-1" id="statBulanIni">28 Pertemuan</div>
+            <div class="text-secondary small">14 Murid aktif mengikuti sesi</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card-clean">
+            <div class="text-secondary small">Kehadiran Bulan Lalu</div>
+            <div class="stat-number my-1" id="statBulanLalu">24 Pertemuan</div>
+            <div class="text-secondary small">12 Murid aktif pada periode lalu</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card-clean">
+            <div class="text-secondary small">Tingkat Penyelesaian Sesi</div>
+            <div class="stat-number my-1">94%</div>
+            <div class="text-secondary small">Tercatat rapi per pertemuan & topik</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <div class="card-clean">
+            <h5 class="fw-semibold mb-3" id="chartLeftTitle">Chart Kehadiran & Murid Aktif (Bulan Lalu vs Bulan Ini)</h5>
+            <canvas id="attendanceChart" height="190"></canvas>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="card-clean">
+            <h5 class="fw-semibold mb-3" id="chartRightTitle">Chart Perkembangan Nilai & Evaluasi Belajar</h5>
+            <canvas id="progressChart" height="190"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Daftar File PDF Materi-Materi -->
+  <section id="materi-pdf" class="section-block">
+    <div class="container">
+      <div class="mb-4">
+        <span class="text-uppercase small fw-semibold" style="color: var(--olive);">Sumber Belajar</span>
+        <h2 class="fw-semibold mt-1 mb-0">File PDF Materi-Materi</h2>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="card-clean d-flex flex-column justify-content-between">
+            <div>
+              <span class="badge bg-light text-dark border mb-2">PDF • Modul 01</span>
+              <h5 class="fw-semibold">Dasar Pemahaman & Latihan Soal</h5>
+              <p class="text-secondary small mb-3">Ringkasan konsep inti, contoh pembahasan, dan latihan mandiri untuk sesi les.</p>
+            </div>
+            <a href="#" onclick="alert('Preview/Unduh PDF materi akan terhubung ke penyimpanan file.'); return false;" class="btn btn-sm btn-olive align-self-start">
+              Buka / Unduh PDF
+            </a>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="card-clean d-flex flex-column justify-content-between">
+            <div>
+              <span class="badge bg-light text-dark border mb-2">PDF • Modul 02</span>
+              <h5 class="fw-semibold">Evaluasi Topik & Kuis Mingguan</h5>
+              <p class="text-secondary small mb-3">Lembar evaluasi terstruktur untuk memantau pemahaman anak setelah beberapa pertemuan.</p>
+            </div>
+            <a href="#" onclick="alert('Preview/Unduh PDF materi akan terhubung ke penyimpanan file.'); return false;" class="btn btn-sm btn-olive align-self-start">
+              Buka / Unduh PDF
+            </a>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="card-clean d-flex flex-column justify-content-between">
+            <div>
+              <span class="badge bg-light text-dark border mb-2">PDF • Panduan</span>
+              <h5 class="fw-semibold">Catatan Pendampingan Belajar di Rumah</h5>
+              <p class="text-secondary small mb-3">Panduan singkat bagi orang tua untuk mendampingi latihan anak di luar jam les.</p>
+            </div>
+            <a href="#" onclick="alert('Preview/Unduh PDF materi akan terhubung ke penyimpanan file.'); return false;" class="btn btn-sm btn-olive align-self-start">
+              Buka / Unduh PDF
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Ringkasan Tagihan, Rekening Guru & Pengingat 1 Bulan -->
+  <section id="pembayaran" class="section-block">
+    <div class="container">
+      <div class="alert alert-warning border-0 rounded-4 mb-4" role="alert">
+        <strong>Pengingat Jatuh Tempo (> 1 Bulan):</strong> Jika tagihan les belum dibayar melewati batas waktu <strong>1 bulan</strong>, status otomatis ditandai terlambat dan notifikasi pengingat ditampilkan untuk orang tua.
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <div class="card-clean">
+            <h5 class="fw-semibold mb-2">Identitas Rekening Guru Les</h5>
+            <p class="text-secondary small">Ditampilkan pada profil guru dan halaman pembayaran orang tua/murid.</p>
+            <div class="bg-white p-3 rounded-3 border">
+              <div class="small text-secondary">Bank / Tujuan Transfer</div>
+              <div class="fw-semibold">Bank BCA — 1234567890</div>
+              <div class="small text-secondary mt-1">Atas Nama: Tim Pengajar ourTutorify</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="card-clean">
+            <h5 class="fw-semibold mb-2">Alur Pembayaran & Konfirmasi</h5>
+            <p class="text-secondary small">Orang tua/murid melihat tagihan & rekening guru, lalu mengirimkan konfirmasi pembayaran.</p>
+            <div class="d-flex justify-content-between align-items-center bg-white p-3 rounded-3 border">
+              <div>
+                <div class="fw-semibold">Tagihan Periode Aktif</div>
+                <div class="small text-danger">Contoh: Lewat 1 bulan — Menunggu konfirmasi</div>
+              </div>
+              <button class="btn btn-sm btn-olive" onclick="alert('Form konfirmasi pembayaran akan dihubungkan ke database.');">
+                Konfirmasi Bayar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Bagian Paling Bawah: Learn More -> Guide Tutorial Website -->
+  <footer class="footer-guide">
+    <div class="container text-center">
+      <h3 class="fw-semibold mb-2">Butuh panduan menggunakan ourTutorify?</h3>
+      <p class="text-secondary mx-auto mb-4" style="max-width: 620px;">
+        Pelajari langkah penggunaan untuk guru, orang tua, dan murid mulai dari cek absensi, membaca chart, mengunduh PDF materi, hingga pembayaran.
+      </p>
+      <button class="btn btn-olive" data-bs-toggle="modal" data-bs-target="#guideModal">
+        Learn More
+      </button>
+    </div>
+  </footer>
+
+  <!-- Modal Login / Signup (berubah ke Profil setelah login) -->
+  <div class="modal fade" id="authModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4">
+        <div class="modal-header">
+          <h5 class="modal-title fw-semibold">Login / Signup ourTutorify</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form onsubmit="handleDemoLogin(event)">
+            <div class="mb-3">
+              <label class="form-label small">Nama atau Email</label>
+              <input type="text" class="form-control" id="loginNameInput" placeholder="contoh: Guru Les / Orang Tua Murid" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label small">Peran Akun</label>
+              <select class="form-select" id="loginRoleInput">
+                <option value="Guru">Guru</option>
+                <option value="Orang Tua / Murid">Orang Tua / Murid</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-olive w-100">Masuk ke Akun</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Guide Tutorial Website -->
+  <div class="modal fade" id="guideModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content rounded-4">
+        <div class="modal-header">
+          <h5 class="modal-title fw-semibold">Guide Tutorial Penggunaan Website ourTutorify</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <ol class="mb-0 lh-lg">
+            <li><strong>Akun & Profil:</strong> Klik tombol kanan atas untuk Login/Signup; setelah masuk, bagian tersebut menampilkan Profil Anda.</li>
+            <li><strong>Absensi & Chart:</strong> Pantau kehadiran bulan ini dan bulan lalu serta grafik perkembangan belajar.</li>
+            <li><strong>Materi PDF:</strong> Buka atau unduh file PDF materi yang tersedia sesuai kebutuhan belajar.</li>
+            <li><strong>Pembayaran & Batas 1 Bulan:</strong> Cek nomor rekening guru, kirim konfirmasi pembayaran, dan perhatikan notifikasi jika melewati 1 bulan.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    function handleDemoLogin(e) {
+      e.preventDefault();
+      const name = document.getElementById("loginNameInput").value.trim() || "Pengguna";
+      const role = document.getElementById("loginRoleInput").value;
+      document.getElementById("accountActionArea").innerHTML = `
+        <button class="btn btn-outline-dark rounded-pill px-3" onclick="alert('Profil: ${name} (${role})')">
+          Profil: ${name}
+        </button>
+      `;
+      const modalEl = document.getElementById("authModal");
+      bootstrap.Modal.getInstance(modalEl).hide();
+    }
+
+    const attCtx = document.getElementById("attendanceChart").getContext("2d");
+    const attendanceChart = new Chart(attCtx, {
+      type: "bar",
+      data: {
+        labels: ["Bulan Lalu", "Bulan Ini"],
+        datasets: [
+          {
+            label: "Total Pertemuan",
+            data: [24, 28],
+            backgroundColor: "#4b5c1f",
+            borderRadius: 8
+          },
+          {
+            label: "Murid Aktif",
+            data: [12, 14],
+            backgroundColor: "#a3b18a",
+            borderRadius: 8
+          }
+        ]
+      },
+      options: { responsive: true }
+    });
+
+    const progCtx = document.getElementById("progressChart").getContext("2d");
+    const progressChart = new Chart(progCtx, {
+      type: "line",
+      data: {
+        labels: ["Sesi 1", "Sesi 2", "Sesi 3", "Sesi 4", "Sesi 5"],
+        datasets: [{
+          label: "Nilai Evaluasi",
+          data: [74, 78, 82, 85, 90],
+          borderColor: "#4b5c1f",
+          backgroundColor: "rgba(75, 92, 31, 0.12)",
+          tension: 0.35,
+          fill: true
+        }]
+      },
+      options: { responsive: true }
+    });
+
+    function switchViewMode(mode, btn) {
+      document.querySelectorAll("#absensi-chart .btn-group .btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      if (mode === "ortu") {
+        document.getElementById("statBulanIni").textContent = "8 Sesi";
+        document.getElementById("statBulanLalu").textContent = "8 Sesi";
+      } else {
+        document.getElementById("statBulanIni").textContent = "28 Pertemuan";
+        document.getElementById("statBulanLalu").textContent = "24 Pertemuan";
+      }
+    }
+  </script>
+</body>
+</html>

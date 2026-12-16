@@ -1,0 +1,89 @@
+/* Halaman orang tua. Variabel warna dan lencana status berasal dari style.css */
+
+/* Merek */
+.brand-mark { display: inline-flex; align-items: center; gap: .6rem; text-decoration: none; color: var(--ink); }
+.brand-icon {
+  width: 38px; height: 38px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center;
+  background: linear-gradient(145deg, var(--olive), var(--emerald)); box-shadow: 0 4px 12px rgba(22, 101, 52, .25);
+}
+.brand-text { font-size: 1.45rem; letter-spacing: -0.03em; line-height: 1; }
+.brand-our { font-weight: 400; color: var(--emerald); }
+.brand-main { font-weight: 700; color: var(--ink); }
+
+/* Gerbang PIN */
+.gate { position: relative; min-height: 100vh; overflow: hidden; background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 55%, #dcfce7 100%); }
+.gate-blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .5; pointer-events: none; }
+.gate-blob.one { width: 380px; height: 380px; background: #a7f3d0; top: -120px; right: -90px; }
+.gate-blob.two { width: 320px; height: 320px; background: #6ee7b7; bottom: -120px; left: -100px; }
+.gate-brand { position: absolute; top: 24px; left: 32px; z-index: 2; }
+.gate-center { position: relative; z-index: 1; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 88px 16px 40px; }
+.gate-card {
+  width: 100%; max-width: 420px; background: #fff; border: 1px solid var(--border); border-radius: 24px;
+  padding: 2rem 1.75rem; box-shadow: 0 20px 50px rgba(22, 101, 52, .10);
+}
+.gate-title { font-size: 1.6rem; font-weight: 600; letter-spacing: -.02em; text-align: center; margin-bottom: .4rem; }
+.gate-sub { text-align: center; color: var(--muted); font-size: .92rem; margin-bottom: 1.5rem; }
+.gate-note { text-align: center; color: var(--muted); font-size: .82rem; margin: 1.1rem 0 0; }
+.gate-switch { text-align: center; font-size: .88rem; color: var(--muted); margin: .9rem 0 0; }
+.gate-switch a { color: var(--olive); font-weight: 600; }
+@media (max-width: 575px) { .gate-brand { left: 20px; top: 18px; } .gate-card { padding: 1.6rem 1.25rem; } }
+
+.pin-label { display: block; font-size: .8rem; font-weight: 600; color: var(--muted); margin-bottom: .35rem; }
+.pin-input {
+  width: 100%; text-align: center; text-transform: uppercase;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.7rem; font-weight: 600; letter-spacing: .35em;
+  padding: .6rem .5rem .6rem calc(.5rem + .35em); /* kompensasi letter-spacing agar tetap tampak di tengah */
+  background: var(--bg-soft); border: 1px solid var(--border); border-radius: 14px; color: var(--ink); outline: 0;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+.pin-input::placeholder { color: #cbd5e1; letter-spacing: .2em; }
+.pin-input:focus { border-color: var(--emerald); background: #fff; box-shadow: 0 0 0 3px rgba(5, 150, 105, .15); }
+
+/* Dasbor */
+.badge-readonly {
+  display: inline-block; font-size: .72rem; font-weight: 600; color: var(--olive); background: var(--mint);
+  border: 1px solid var(--mint-line); border-radius: 999px; padding: .15rem .6rem; margin-bottom: .5rem;
+}
+.child-name { font-size: clamp(1.7rem, 4.5vw, 2.4rem); font-weight: 600; letter-spacing: -.025em; margin: 0; }
+.child-meta { color: var(--muted); margin: .25rem 0 1.25rem; }
+
+.child-pills { display: flex; flex-wrap: wrap; gap: .5rem; }
+.child-pill {
+  border: 1px solid var(--border); background: #fff; color: var(--ink); border-radius: 999px;
+  padding: .4rem 1rem; font-size: .9rem; font-weight: 500; transition: border-color .12s, background .12s;
+}
+.child-pill:hover { border-color: var(--emerald); }
+.child-pill[aria-selected="true"] { background: var(--olive); border-color: var(--olive); color: #fff; }
+
+.stat-card { padding: 1.2rem 1.3rem; }
+.stat-label { font-size: .82rem; color: var(--muted); }
+.stat-card .stat-number { font-size: 1.75rem; margin: .15rem 0; line-height: 1.15; }
+.stat-sub { font-size: .8rem; color: var(--muted); min-height: 1.1em; }
+
+.chart-box { position: relative; height: 240px; }
+
+.att-note { display: block; color: var(--muted); font-size: .8rem; }
+
+/* Tagihan */
+.pay-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem;
+  background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.2rem; margin-bottom: .75rem;
+  transition: border-color .12s, box-shadow .12s;
+}
+.pay-row:hover { border-color: var(--mint-line); box-shadow: 0 2px 10px rgba(22, 101, 52, .06); }
+.pay-row .pay-main { flex: 1 1 180px; }
+.pay-overdue { border-color: var(--bad-line); background: #fffafa; }
+.pay-action { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .9rem; }
+
+.bank-box { background: var(--mint); border: 1px dashed #6ee7b7; border-radius: 12px; padding: 1rem 1.2rem; }
+
+/* Bukti transfer */
+.proof-preview { max-height: 260px; width: 100%; object-fit: contain; background: var(--bg-soft); border: 1px solid var(--border); }
+.proof-tag { display: inline-flex; align-items: center; gap: .3rem; }
+
+/* Materi: kategori berwarna biru langit */
+.mat-card { display: flex; flex-direction: column; justify-content: space-between; gap: .75rem; }
+.mat-card .badge {
+  background-color: var(--info-bg) !important; color: var(--info-fg) !important;
+  border: 1px solid var(--info-line) !important; font-weight: 600;
+}

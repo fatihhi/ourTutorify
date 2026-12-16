@@ -1,0 +1,150 @@
+/* ourTutorify — gaya bersama (dipakai halaman tutor dan halaman orang tua)
+   Palet (aturan 60-30-10):
+   - 60%  kanvas putih tulang #F6F8F7, kartu putih murni, garis tepi tipis #E2E8F0
+   - 30%  hijau: tua #166534 (tombol aksi, angka penting), zamrud #059669 (logo, grafik, penanda aktif),
+          mint #ECFDF5 (kotak sorotan)
+   - 10%  status: hijau lembut (hadir/lunas), amber (menunggu/izin), merah lembut (terlambat/alpa), biru langit (info)
+   Nama variabel --olive dipertahankan agar file lain tidak perlu diubah; nilainya kini hijau tua. */
+:root {
+  --bg-page: #f6f8f7;
+  --bg-card: #ffffff;
+  --bg-soft: #f0f5f2;
+  --olive: #166534;
+  --olive-dark: #14532d;
+  --emerald: #059669;
+  --mint: #ecfdf5;
+  --mint-line: #a7f3d0;
+  --ink: #0f172a;
+  --muted: #475569;
+  --border: #e2e8f0;
+
+  --ok-bg: #dcfce7;   --ok-fg: #166534;   --ok-line: #bbf7d0;
+  --warn-bg: #fef3c7; --warn-fg: #92400e; --warn-line: #fde68a;
+  --bad-bg: #fee2e2;  --bad-fg: #991b1b;  --bad-line: #fecaca;
+  --info-bg: #e0f2fe; --info-fg: #075985; --info-line: #bae6fd;
+
+  --bs-link-color: #166534;
+  --bs-link-hover-color: #14532d;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.text-secondary { color: var(--muted) !important; }
+
+.navbar-custom {
+  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(6px);
+}
+
+.btn-olive {
+  background-color: var(--olive);
+  color: #fff;
+  border-radius: 999px;
+  padding: 0.55rem 1.35rem;
+  font-weight: 500;
+  border: none;
+}
+.btn-olive:hover, .btn-olive:focus-visible {
+  background-color: var(--olive-dark);
+  color: #fff;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--emerald);
+  box-shadow: 0 0 0 0.2rem rgba(5, 150, 105, 0.15);
+}
+
+.hero-title {
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+
+.hero-media-frame {
+  border-radius: 18px;
+  overflow: hidden;
+  max-height: 440px;
+  border: 1px solid var(--border);
+  background: var(--mint);
+}
+
+.hero-media-frame img {
+  width: 100%;
+  height: 440px;
+  object-fit: cover;
+  display: block;
+}
+
+.section-block {
+  padding: 4.5rem 0;
+  border-top: 1px solid var(--border);
+}
+
+/* Kartu putih di atas kanvas putih tulang: terangkat tanpa bayangan berat */
+.card-clean {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.5rem;
+  height: 100%;
+}
+
+.stat-number {
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--olive);
+}
+
+.footer-guide {
+  background-color: var(--mint);
+  border-top: 1px solid var(--mint-line);
+  padding: 3.5rem 0;
+}
+
+/* ---------- Tabel: lebih lega dan mudah dibaca ---------- */
+.table { --bs-table-bg: transparent; }
+.table > :not(caption) > * > *,
+.table-sm > :not(caption) > * > * {
+  padding: 0.85rem 1rem;
+  border-bottom-color: var(--border);
+  vertical-align: middle;
+}
+.table thead th {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+.table tbody tr:last-child > * { border-bottom-width: 0; }
+.table tbody tr { transition: background-color 0.12s ease; }
+.table tbody tr:hover > * { --bs-table-bg-state: #f0fdf4; }
+
+/* Tombol kecil di dalam tabel tidak lagi "gepeng" */
+.table .btn.btn-sm {
+  padding: 0.25rem 0.75rem !important;
+  font-size: 0.8rem;
+}
+.table .btn + .btn { margin-left: 0.25rem; }
+
+/* ---------- Lencana status (konsisten di seluruh situs) ---------- */
+.status-pill {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.status-present, .status-paid { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-line); }
+.status-excused, .status-pending { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-line); }
+.status-absent, .status-overdue { background: var(--bad-bg); color: var(--bad-fg); border-color: var(--bad-line); }
+.status-info { background: var(--info-bg); color: var(--info-fg); border-color: var(--info-line); }

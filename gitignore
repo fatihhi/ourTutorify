@@ -1,0 +1,27 @@
+# ==== RAHASIA: jangan pernah masuk ke GitHub ====
+.env
+.env.*
+!.env.example
+
+# ==== Lingkungan Python ====
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# ==== Data pribadi: foto absensi, materi, bukti transfer yang diunggah pengguna ====
+uploads/
+
+# ==== Data murid asli (nama anak-anak). Skrip impor dan datanya tetap di komputer Anda saja ====
+attendance_2026.json
+import_attendance.py
+
+# ==== Cadangan dan skrip tambalan sekali pakai ====
+*.bak
+*.bak[0-9]*
+patch_*.py
+
+# ==== Catatan pribadi dan pengaturan editor ====
+Menjalankan FastAPI dengan uvicorn
+pip install*
+.vscode/
