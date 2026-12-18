@@ -15,18 +15,23 @@ from pydantic import BaseModel, Field
 from auth import get_current_user, require_tutor
 from auth import router as auth_router
 from parent import router as parent_router
-from reports import router as reports_router 
+from reports import router as reports_router
+import reminders
+from reminders import router as reminders_router
+from account import router as account_router
 import storage
 from database import create_student_record, get_db_connection
 from payment_rules import effective_status
 
 logger = logging.getLogger("ourtutorify")
 
-app = FastAPI(title="ourTutorify Backend", version="1.8")
+app = FastAPI(title="ourTutorify Backend", version="1.8", lifespan=reminders.lifespan)
 
 app.include_router(auth_router)
 app.include_router(parent_router)
-app.include_router(reports_router)      
+app.include_router(reports_router)
+app.include_router(reminders_router)
+app.include_router(account_router)
 
 app.mount("/frontend", StaticFiles(directory="frontend"), name="frontend")
 

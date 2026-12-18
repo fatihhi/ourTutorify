@@ -1,4 +1,0 @@
-uvicorn main:app --reload
-EL7821
-ER1029
-IR3840

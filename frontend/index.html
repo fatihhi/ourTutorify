@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ourTutorify — Manajemen Les Privat</title>
+  <meta name="description" content="Aplikasi web untuk tutor privat mengelola murid, absensi, nilai, materi, dan tagihan, dengan jendela pemantauan untuk orang tua." />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link rel="stylesheet" href="/frontend/style.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -18,42 +19,296 @@
     .brand-our { font-weight: 400; color: var(--emerald); }
     .brand-main { font-weight: 700; color: var(--ink); }
 
-    /* Halaman masuk / daftar */
-    .auth-page { position: relative; min-height: 100vh; overflow: hidden; background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 55%, #dcfce7 100%); }
-    .auth-blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; pointer-events: none; }
-    .auth-blob.one { width: 380px; height: 380px; background: #a7f3d0; top: -120px; right: -90px; }
-    .auth-blob.two { width: 320px; height: 320px; background: #6ee7b7; bottom: -120px; left: -100px; }
-    .auth-brand { position: absolute; top: 24px; left: 32px; z-index: 2; }
-    .auth-center { position: relative; z-index: 1; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 88px 16px 40px; }
-    .auth-card {
-      width: 100%; max-width: 400px; background: #fff; border: 1px solid var(--border); border-radius: 24px;
-      padding: 2rem 1.75rem; box-shadow: 0 20px 50px rgba(22, 101, 52, .10); animation: authUp .45s ease both;
+    /* Halaman masuk / daftar: dua kolom */
+    .auth-page { min-height: 100vh; background: var(--bg-page); }
+    .auth-split { display: grid; grid-template-columns: 1fr; min-height: 100vh; }
+    @media (min-width: 992px) { .auth-split { grid-template-columns: 1.05fr 1fr; } }
+
+    .auth-aside {
+      display: none; position: relative; overflow: hidden; flex-direction: column; justify-content: space-between; gap: 2rem;
+      padding: 2.25rem 3rem; color: #fff; background: linear-gradient(160deg, #14532d 0%, #166534 45%, #059669 100%);
     }
+    @media (min-width: 992px) { .auth-aside { display: flex; } }
+    .auth-aside::before, .auth-aside::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; background: rgba(255, 255, 255, .06); }
+    .auth-aside::before { width: 420px; height: 420px; top: -160px; right: -140px; }
+    .auth-aside::after { width: 320px; height: 320px; bottom: -130px; left: -110px; }
+    .auth-aside > * { position: relative; z-index: 1; }
+    .aside-brand .brand-our { color: #a7f3d0; }
+    .aside-brand .brand-main { color: #fff; }
+    .aside-brand .brand-icon { background: rgba(255, 255, 255, .16); box-shadow: none; }
+    .aside-title { font-size: clamp(1.9rem, 2.8vw, 2.6rem); font-weight: 600; letter-spacing: -.03em; line-height: 1.15; margin: 0 0 .9rem; }
+    .aside-text { color: rgba(255, 255, 255, .85); max-width: 30rem; margin-bottom: 0; }
+    .aside-list { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; gap: .6rem; }
+    .aside-list li { display: flex; gap: .6rem; align-items: flex-start; color: rgba(255, 255, 255, .95); font-size: .95rem; }
+    .aside-list svg { flex: none; margin-top: .1rem; color: #6ee7b7; }
+    .aside-art { display: block; width: 100%; max-width: 400px; margin-top: 1.75rem; }
+    .aside-foot { margin: 0; font-size: .8rem; color: rgba(255, 255, 255, .7); }
+
+    .auth-main { position: relative; display: flex; align-items: center; justify-content: center; padding: 5.5rem 1.25rem 2.5rem; background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%); }
+    @media (min-width: 992px) { .auth-main { padding: 2.5rem 2rem; } }
+    .auth-main-brand { position: absolute; top: 20px; left: 20px; }
+    @media (min-width: 992px) { .auth-main-brand { display: none; } }
+    .auth-panel { width: 100%; max-width: 420px; animation: authUp .45s ease both; }
     @keyframes authUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-    .auth-title { font-size: 1.65rem; font-weight: 600; letter-spacing: -.02em; text-align: center; margin-bottom: .4rem; }
+    .auth-title { font-size: 1.7rem; font-weight: 600; letter-spacing: -.02em; text-align: center; margin-bottom: .4rem; }
     .auth-sub { text-align: center; color: var(--muted); font-size: .92rem; margin-bottom: 1.4rem; }
+
+    .role-cards { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-bottom: 1.25rem; }
+    .role-card {
+      display: flex; flex-direction: column; align-items: center; gap: .3rem; text-align: center; color: var(--ink);
+      background: #fff; border: 1.5px solid var(--border); border-radius: 16px; padding: .9rem .5rem;
+      transition: border-color .15s, background .15s, box-shadow .15s;
+    }
+    .role-card:hover { border-color: var(--emerald); }
+    .role-card[aria-pressed="true"] { border-color: var(--olive); background: var(--mint); box-shadow: 0 0 0 3px rgba(5, 150, 105, .12); }
+    .role-ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--mint); color: var(--olive); transition: background .15s, color .15s; }
+    .role-card[aria-pressed="true"] .role-ico { background: var(--olive); color: #fff; }
+    .role-name { font-weight: 600; font-size: .95rem; }
+    .role-hint { font-size: .74rem; color: var(--muted); }
+
     .auth-tabs { display: flex; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 999px; padding: 4px; margin-bottom: 1.25rem; }
     .auth-tab { flex: 1; border: 0; background: transparent; border-radius: 999px; padding: .5rem 0; font-weight: 500; color: var(--muted); transition: all .2s; }
     .auth-tab.active { background: var(--olive); color: #fff; box-shadow: 0 2px 8px rgba(22, 101, 52, .3); }
-    .auth-field { background: var(--bg-soft); border: 1px solid transparent; border-radius: 12px; padding: .55rem .85rem .35rem; margin-bottom: .75rem; transition: border-color .15s, background .15s, box-shadow .15s; }
+
+    .auth-field {
+      display: flex; align-items: center; gap: .7rem; background: var(--bg-soft); border: 1px solid transparent; border-radius: 12px;
+      padding: .5rem .85rem; margin-bottom: .75rem; transition: border-color .15s, background .15s, box-shadow .15s;
+    }
     .auth-field:focus-within { border-color: var(--olive); background: #fff; box-shadow: 0 0 0 3px rgba(5, 150, 105, .15); }
-    .auth-field label { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-    .auth-field input { display: block; width: 100%; border: 0; outline: 0; background: transparent; padding: .15rem 0 .25rem; font-size: 1rem; color: var(--ink); }
+    .field-ico { flex: none; color: var(--muted); display: inline-flex; }
+    .field-body { flex: 1; min-width: 0; }
+    .auth-field label { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .66rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .auth-field input { display: block; width: 100%; border: 0; outline: 0; background: transparent; padding: .1rem 0 .2rem; font-size: 1rem; color: var(--ink); }
+    .pw-toggle { flex: none; border: 0; background: none; padding: .25rem; color: var(--muted); display: inline-flex; border-radius: 8px; }
+    .pw-toggle:hover, .pw-toggle[aria-pressed="true"] { color: var(--olive); }
     .auth-hint { font-size: .78rem; color: var(--muted); margin: -.35rem 0 .75rem .25rem; }
     .auth-switch { text-align: center; font-size: .88rem; color: var(--muted); margin-top: 1.1rem; }
     .auth-switch button { border: 0; background: none; padding: 0; color: var(--olive); font-weight: 600; text-decoration: underline; }
-    @media (max-width: 575px) { .auth-brand { left: 20px; top: 18px; } .auth-card { padding: 1.6rem 1.25rem; } }
-    @media (prefers-reduced-motion: reduce) { .auth-card { animation: none; } }
+    .auth-note { text-align: center; color: var(--muted); font-size: .82rem; margin: 1.1rem 0 0; }
+
+    .pin-label { display: block; font-size: .8rem; font-weight: 600; color: var(--muted); margin-bottom: .35rem; }
+    .pin-input {
+      width: 100%; text-align: center; text-transform: uppercase;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.7rem; font-weight: 600; letter-spacing: .35em;
+      padding: .6rem .5rem .6rem calc(.5rem + .35em);
+      background: var(--bg-soft); border: 1px solid var(--border); border-radius: 14px; color: var(--ink); outline: 0;
+      transition: border-color .15s, box-shadow .15s, background .15s;
+    }
+    .pin-input::placeholder { color: #cbd5e1; letter-spacing: .2em; }
+    .pin-input:focus { border-color: var(--emerald); background: #fff; box-shadow: 0 0 0 3px rgba(5, 150, 105, .15); }
+    @media (prefers-reduced-motion: reduce) { .auth-panel { animation: none; } }
+
+    /* ===== Halaman depan publik ===== */
+    html { scroll-behavior: smooth; }
+    .land-section { scroll-margin-top: 96px; }
+    .land-nav-wrap { position: fixed; top: 14px; left: 0; right: 0; z-index: 1030; display: flex; justify-content: center; padding: 0 12px; pointer-events: none; }
+    .land-nav {
+      pointer-events: auto; width: 100%; max-width: 1120px; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+      background: rgba(255, 255, 255, .92); backdrop-filter: blur(10px); border: 1px solid var(--border);
+      border-radius: 999px; padding: .5rem .6rem .5rem 1rem; box-shadow: 0 10px 30px rgba(15, 23, 42, .08);
+    }
+    .land-links { display: none; align-items: center; gap: .25rem; margin: 0 auto; }
+    .land-links a { color: var(--muted); text-decoration: none; font-size: .92rem; font-weight: 500; padding: .4rem .8rem; border-radius: 999px; }
+    .land-links a:hover { color: var(--olive); background: var(--mint); }
+    .land-actions { display: none; align-items: center; gap: .5rem; }
+    .land-burger { margin-left: auto; border: 0; background: none; color: var(--ink); padding: .35rem .5rem; border-radius: 10px; display: inline-flex; }
+    .land-menu { display: none; width: 100%; flex-direction: column; gap: .25rem; padding: .5rem .25rem .75rem; border-top: 1px solid var(--border); }
+    .land-menu.open { display: flex; }
+    .land-menu a { color: var(--ink); text-decoration: none; padding: .55rem .75rem; border-radius: 12px; font-weight: 500; }
+    .land-menu a:hover { background: var(--mint); }
+    .land-menu .land-menu-actions { display: flex; gap: .5rem; padding: .5rem .5rem 0; }
+    .land-menu .land-menu-actions .btn { flex: 1; text-align: center; }
+    @media (min-width: 992px) {
+      .land-links, .land-actions { display: flex; }
+      .land-burger, .land-menu, .land-menu.open { display: none; }
+      .land-nav { flex-wrap: nowrap; }
+    }
+    .btn-ghost { display: inline-block; text-decoration: none; text-align: center; border: 1px solid var(--border); background: #fff; color: var(--ink); border-radius: 999px; padding: .5rem 1.2rem; font-weight: 500; }
+    .btn-ghost:hover { border-color: var(--emerald); color: var(--olive); }
+    a.btn-olive { display: inline-block; text-decoration: none; text-align: center; }
+
+    .land-hero { position: relative; overflow: hidden; padding: 8.5rem 0 4.5rem; background: linear-gradient(180deg, #ecfdf5 0%, #f6f8f7 70%); }
+    .land-hero::before { content: ""; position: absolute; width: 520px; height: 520px; border-radius: 50%; right: -160px; top: -180px; background: #bbf7d0; opacity: .55; filter: blur(60px); }
+    .land-hero .container { position: relative; }
+    .eyebrow { display: inline-block; font-size: .78rem; font-weight: 600; color: var(--olive); background: #fff; border: 1px solid var(--mint-line); border-radius: 999px; padding: .3rem .8rem; margin-bottom: 1rem; }
+    .land-h1 { font-size: clamp(2.1rem, 4.6vw, 3.4rem); font-weight: 600; letter-spacing: -.035em; line-height: 1.1; margin-bottom: 1rem; }
+    .land-h1 em { font-style: normal; color: var(--emerald); }
+    .land-lead { color: var(--muted); font-size: 1.08rem; max-width: 34rem; }
+    .land-cta { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.6rem 0 .9rem; }
+    .land-cta .btn-olive { padding: .7rem 1.6rem; }
+    .land-cta .btn-ghost { padding: .7rem 1.5rem; }
+    .land-mini { font-size: .88rem; color: var(--muted); }
+    .land-mini a { color: var(--olive); font-weight: 600; }
+
+    /* Ilustrasi tampilan aplikasi */
+    .mock-wrap { position: relative; max-width: 520px; margin: 2rem auto 0; }
+    .mock { background: #fff; border: 1px solid var(--border); border-radius: 22px; box-shadow: 0 30px 60px rgba(22, 101, 52, .15); overflow: hidden; }
+    .mock-bar { display: flex; gap: .4rem; padding: .75rem 1rem; background: var(--bg-soft); border-bottom: 1px solid var(--border); }
+    .mock-bar span { width: 10px; height: 10px; border-radius: 50%; background: #cbd5e1; }
+    .mock-body { padding: 1.1rem 1.2rem 1.3rem; }
+    .mock-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .9rem; }
+    .mock-head strong { font-size: .95rem; }
+    .chip { display: inline-block; font-size: .7rem; font-weight: 600; border-radius: 999px; padding: .15rem .6rem; border: 1px solid transparent; white-space: nowrap; }
+    .chip-ok { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-line); }
+    .chip-warn { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-line); }
+    .chip-info { background: var(--info-bg); color: var(--info-fg); border-color: var(--info-line); }
+    .mock-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin-bottom: 1rem; }
+    .mock-stat { background: var(--bg-soft); border-radius: 12px; padding: .6rem .7rem; }
+    .mock-stat small { display: block; color: var(--muted); font-size: .68rem; }
+    .mock-stat b { font-size: 1.15rem; color: var(--olive); }
+    .mock-bars { display: flex; align-items: flex-end; gap: .45rem; height: 84px; margin-bottom: 1rem; }
+    .mock-bars i { flex: 1; border-radius: 6px 6px 3px 3px; background: #a7f3d0; }
+    .mock-bars i.on { background: var(--emerald); }
+    .mock-row { display: flex; align-items: center; gap: .6rem; padding: .5rem 0; border-top: 1px solid var(--border); font-size: .85rem; }
+    .mock-row .dot { width: 28px; height: 28px; border-radius: 50%; background: var(--mint); color: var(--olive); display: grid; place-items: center; font-weight: 600; font-size: .75rem; }
+    .mock-row .grow { flex: 1; }
+    .float-card { position: absolute; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: .6rem .85rem; box-shadow: 0 14px 30px rgba(15, 23, 42, .12); font-size: .8rem; }
+    .float-card.pin { left: -18px; bottom: -26px; }
+    .float-card.pin b { display: block; font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: .25em; font-size: 1.05rem; color: var(--olive); }
+    .float-card.bill { right: 24px; top: -16px; }
+    @media (max-width: 575px) { .float-card.pin { left: auto; right: 8px; } .float-card.bill { right: 8px; } }
+    .mock-note { text-align: center; font-size: .74rem; color: var(--muted); margin-top: 2.4rem; }
+
+    .land-block { padding: 5rem 0; }
+    .land-block.alt { background: #fff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .land-kicker { color: var(--emerald); font-weight: 600; font-size: .85rem; letter-spacing: .02em; }
+    .land-h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 600; letter-spacing: -.025em; margin: .3rem 0 .6rem; }
+    .land-sub { color: var(--muted); max-width: 38rem; }
+    .land-head { margin-bottom: 2.25rem; }
+    .land-head.center { text-align: center; }
+    .land-head.center .land-sub { margin-left: auto; margin-right: auto; }
+
+    .strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; margin-top: -2.2rem; position: relative; z-index: 2; }
+    @media (min-width: 768px) { .strip { grid-template-columns: repeat(4, 1fr); } }
+    .strip-item { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 1rem 1.1rem; display: flex; align-items: center; gap: .8rem; box-shadow: 0 10px 24px rgba(15, 23, 42, .05); }
+    .strip-item .ico { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--mint); color: var(--olive); display: grid; place-items: center; }
+    .strip-item span { font-weight: 600; font-size: .9rem; line-height: 1.25; }
+
+    .feat { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 1.4rem; height: 100%; transition: border-color .15s, box-shadow .15s, transform .15s; }
+    .feat:hover { border-color: var(--mint-line); box-shadow: 0 14px 30px rgba(22, 101, 52, .08); transform: translateY(-2px); }
+    .feat .ico { width: 46px; height: 46px; border-radius: 14px; background: var(--mint); color: var(--olive); display: grid; place-items: center; margin-bottom: .9rem; }
+    .feat h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: .4rem; }
+    .feat p { color: var(--muted); font-size: .92rem; margin: 0; }
+    @media (prefers-reduced-motion: reduce) { .feat { transition: none; } .feat:hover { transform: none; } html { scroll-behavior: auto; } }
+
+    .step { position: relative; padding: 1.4rem; background: var(--bg-page); border: 1px solid var(--border); border-radius: 18px; height: 100%; }
+    .step-num { width: 38px; height: 38px; border-radius: 50%; background: var(--olive); color: #fff; font-weight: 600; display: grid; place-items: center; margin-bottom: .9rem; }
+    .step h3 { font-size: 1.05rem; font-weight: 600; }
+    .step p { color: var(--muted); font-size: .92rem; margin: 0; }
+
+    .parent-list { list-style: none; padding: 0; margin: 1.1rem 0 1.5rem; display: grid; gap: .65rem; }
+    .parent-list li { display: flex; gap: .65rem; align-items: flex-start; }
+    .parent-list svg { flex: none; color: var(--emerald); margin-top: .12rem; }
+    .pin-card { max-width: 360px; margin: 0 auto; background: #fff; border: 1px solid var(--border); border-radius: 22px; padding: 1.6rem; box-shadow: 0 24px 50px rgba(22, 101, 52, .12); text-align: center; }
+    .pin-card .pin-demo { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.8rem; font-weight: 600; letter-spacing: .35em; padding: .55rem .2rem .55rem .55rem; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 14px; margin: .75rem 0 1rem; color: var(--ink); }
+    .pin-card small { color: var(--muted); }
+
+    .faq { max-width: 780px; margin: 0 auto; display: grid; gap: .7rem; }
+    .faq details { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 0 1.2rem; }
+    .faq details[open] { border-color: var(--mint-line); box-shadow: 0 8px 20px rgba(22, 101, 52, .06); }
+    .faq summary { cursor: pointer; list-style: none; padding: 1rem 0; font-weight: 600; display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; font-size: 1.3rem; color: var(--emerald); line-height: 1; transition: transform .15s; }
+    .faq details[open] summary::after { transform: rotate(45deg); }
+    .faq details p { color: var(--muted); padding-bottom: 1.1rem; margin: 0; }
+
+    .cta-band { background: linear-gradient(135deg, #14532d 0%, #166534 50%, #059669 100%); color: #fff; border-radius: 28px; padding: 3rem 1.5rem; text-align: center; position: relative; overflow: hidden; }
+    .cta-band::before { content: ""; position: absolute; width: 320px; height: 320px; border-radius: 50%; background: rgba(255, 255, 255, .07); top: -120px; right: -90px; }
+    .cta-band > * { position: relative; }
+    .cta-band h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 600; letter-spacing: -.02em; }
+    .cta-band p { color: rgba(255, 255, 255, .85); max-width: 32rem; margin: .5rem auto 1.5rem; }
+    .cta-band .btn-light { border-radius: 999px; font-weight: 600; padding: .65rem 1.6rem; color: var(--olive); }
+    .cta-band .btn-line { display: inline-block; text-decoration: none; border: 1px solid rgba(255, 255, 255, .55); color: #fff; border-radius: 999px; padding: .65rem 1.5rem; font-weight: 500; }
+    .cta-band .btn-line:hover { background: rgba(255, 255, 255, .12); }
+
+    .land-footer { background: #0f2e1b; color: rgba(255, 255, 255, .78); padding: 3.2rem 0 1.6rem; margin-top: 4.5rem; }
+    .land-footer .brand-our { color: #6ee7b7; }
+    .land-footer .brand-main { color: #fff; }
+    .land-footer h4 { color: #fff; font-size: .9rem; font-weight: 600; margin-bottom: .8rem; }
+    .land-footer a { color: rgba(255, 255, 255, .78); text-decoration: none; }
+    .land-footer a:hover { color: #fff; text-decoration: underline; }
+    .land-footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; font-size: .92rem; }
+    .land-footer .copy { border-top: 1px solid rgba(255, 255, 255, .14); margin-top: 2rem; padding-top: 1.1rem; font-size: .82rem; color: rgba(255, 255, 255, .6); }
+
+    /* ===== Dasbor tutor: sidebar + bilah atas ===== */
+    .app-shell { min-height: 100vh; background: var(--bg-page); }
+    .app-sidebar {
+      position: fixed; z-index: 1040; top: 0; bottom: 0; left: 0; width: 252px; display: flex; flex-direction: column;
+      background: #fff; border-right: 1px solid var(--border); padding: 1.1rem .9rem; overflow-y: auto;
+      transform: translateX(-100%); transition: transform .22s ease;
+    }
+    .app-sidebar.open { transform: none; box-shadow: 0 0 40px rgba(15, 23, 42, .25); }
+    .app-backdrop { position: fixed; inset: 0; z-index: 1035; background: rgba(15, 23, 42, .45); }
+    .side-brand { padding: .25rem .5rem 1rem; }
+    .side-nav { display: grid; gap: .2rem; margin-top: .25rem; }
+    .side-link {
+      display: flex; align-items: center; gap: .75rem; width: 100%; padding: .65rem .85rem; border: 0; background: none; text-align: left;
+      border-radius: 12px; color: var(--muted); text-decoration: none; font-weight: 500; font-size: .95rem; transition: background .12s, color .12s;
+    }
+    .side-link:hover { background: var(--bg-soft); color: var(--ink); }
+    .side-link.active { background: var(--mint); color: var(--olive); box-shadow: inset 3px 0 0 var(--emerald); }
+    .side-foot { margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--border); }
+    .app-main { min-width: 0; }
+    @media (min-width: 992px) {
+      .app-sidebar { transform: none; box-shadow: none; }
+      .app-main { margin-left: 252px; }
+      .app-backdrop { display: none !important; }
+      .app-burger { display: none !important; }
+    }
+    .app-top {
+      position: sticky; top: 0; z-index: 1020; display: flex; align-items: center; gap: .75rem; padding: .7rem 1.25rem;
+      background: rgba(246, 248, 247, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border);
+    }
+    .app-burger { border: 1px solid var(--border); background: #fff; border-radius: 12px; padding: .35rem .5rem; display: inline-flex; color: var(--ink); }
+    .app-title h1 { font-size: 1.2rem; font-weight: 600; margin: 0; letter-spacing: -.01em; }
+    .app-title small { color: var(--muted); }
+    .app-user { position: relative; margin-left: auto; }
+    .avatar-btn { display: flex; align-items: center; gap: .55rem; border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: .25rem .65rem .25rem .3rem; color: var(--ink); }
+    .avatar-btn:hover { border-color: var(--emerald); }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--olive); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: .85rem; }
+    .avatar-name { display: none; font-size: .9rem; font-weight: 500; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    @media (min-width: 576px) { .avatar-name { display: inline; } }
+    .user-menu {
+      display: none; position: absolute; right: 0; top: calc(100% + 8px); min-width: 230px; background: #fff; border: 1px solid var(--border);
+      border-radius: 14px; box-shadow: 0 18px 40px rgba(15, 23, 42, .14); padding: .4rem; z-index: 1050;
+    }
+    .user-menu.open { display: block; }
+    .user-menu-head { padding: .5rem .75rem .6rem; border-bottom: 1px solid var(--border); margin-bottom: .3rem; display: grid; }
+    .user-menu-head small { color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+    .user-menu a, .user-menu button { display: flex; align-items: center; gap: .6rem; width: 100%; text-align: left; border: 0; background: none; padding: .55rem .75rem; border-radius: 10px; color: var(--ink); text-decoration: none; font-size: .92rem; }
+    .user-menu a:hover, .user-menu button:hover { background: var(--bg-soft); }
+    .user-menu button.danger { color: var(--bad-fg); }
+    .user-menu hr { margin: .3rem 0; border: 0; border-top: 1px solid var(--border); opacity: 1; }
+    .app-content { padding: 1.5rem 1.25rem 3rem; max-width: 1180px; margin: 0 auto; }
+    .chart-box-lg { position: relative; height: 300px; }
+
+    .welcome { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; background: linear-gradient(135deg, #ecfdf5 0%, #fff 70%); }
+    .tile { display: flex; align-items: center; gap: .9rem; background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 1.1rem 1.15rem; height: 100%; }
+    .tile-ico { flex: none; width: 44px; height: 44px; border-radius: 13px; background: var(--mint); color: var(--olive); display: grid; place-items: center; }
+    .tile-label { font-size: .8rem; color: var(--muted); }
+    .tile-num { font-size: 1.55rem; font-weight: 600; line-height: 1.15; color: var(--olive); }
+    .tile-sub { font-size: .76rem; color: var(--muted); min-height: 1.1em; }
+    .tile-late.alert-on .tile-ico { background: var(--bad-bg); color: var(--bad-fg); }
+    .tile-late.alert-on .tile-num { color: var(--bad-fg); }
+    .ov-row { display: flex; align-items: center; gap: .75rem; padding: .65rem 0; border-top: 1px solid var(--border); }
+    .ov-row:first-child { border-top: 0; }
+    .ov-row .grow { flex: 1; min-width: 0; }
+    .ov-row .grow div:first-child { font-weight: 600; font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ov-row .grow div:last-child { font-size: .78rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ov-empty { text-align: center; padding: 1rem .5rem; color: var(--muted); font-size: .9rem; }
+    .msg-ok { color: var(--ok-fg); }
+    .msg-bad { color: var(--bad-fg); }
   </style>
 </head>
 <body>
 
   <!-- 0. Halaman masuk / daftar: satu-satunya tampilan untuk pengunjung yang belum masuk -->
   <main id="authPage" class="auth-page auth-only d-none">
-    <div class="auth-blob one" aria-hidden="true"></div>
-    <div class="auth-blob two" aria-hidden="true"></div>
+    <div class="auth-split">
 
-    <a class="brand-mark auth-brand" href="#" aria-label="ourTutorify">
+      <!-- Kolom kiri: pengantar (hanya tampil di layar lebar) -->
+      <aside class="auth-aside">
+        <a class="brand-mark aside-brand" href="#" aria-label="ourTutorify">
         <span class="brand-icon" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 4 2.5 8.8 12 13.6l9.5-4.8L12 4Z"/>
@@ -62,232 +317,675 @@
           </svg>
         </span>
         <span class="brand-text"><span class="brand-our">our</span><span class="brand-main">Tutorify</span></span>
-    </a>
-
-    <div class="auth-center">
-      <div class="auth-card">
-        <h1 class="auth-title" id="authTitle">Selamat datang kembali</h1>
-        <p class="auth-sub" id="authSub">Masuk untuk mengelola murid, absensi, nilai, dan tagihan les Anda.</p>
-
-        <div class="auth-tabs" role="tablist">
-          <button type="button" class="auth-tab active" data-auth-tab="login" role="tab">Masuk</button>
-          <button type="button" class="auth-tab" data-auth-tab="register" role="tab">Daftar</button>
+        </a>
+        <div>
+          <h2 class="aside-title">Semua urusan les privat, rapi di satu tempat.</h2>
+          <p class="aside-text">Catat kehadiran, nilai, materi, dan tagihan. Orang tua bisa memantau perkembangan anak kapan saja.</p>
+          <ul class="aside-list">
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Absensi lengkap dengan topik dan foto bukti</span></li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Rekap kehadiran per bulan dan grafik nilai</span></li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Tagihan dan rekening dalam satu halaman</span></li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Orang tua cukup memakai PIN dari tutor</span></li>
+          </ul>
+          <svg class="aside-art" viewBox="0 0 420 270" fill="none" role="img" aria-label="Ilustrasi dasbor ourTutorify">
+        <circle cx="318" cy="70" r="56" fill="#ffffff" opacity=".08"/>
+        <circle cx="64" cy="214" r="44" fill="#ffffff" opacity=".07"/>
+        <rect x="34" y="40" width="262" height="170" rx="20" fill="#ffffff"/>
+        <rect x="54" y="60" width="86" height="10" rx="5" fill="#bbf7d0"/>
+        <rect x="54" y="78" width="54" height="8" rx="4" fill="#e2e8f0"/>
+        <rect x="58" y="150" width="26" height="40" rx="7" fill="#a7f3d0"/>
+        <rect x="94" y="130" width="26" height="60" rx="7" fill="#6ee7b7"/>
+        <rect x="130" y="110" width="26" height="80" rx="7" fill="#34d399"/>
+        <rect x="166" y="96" width="26" height="94" rx="7" fill="#059669"/>
+        <rect x="202" y="118" width="26" height="72" rx="7" fill="#166534"/>
+        <path d="M58 138 94 118l36-22 36-14 36 20" stroke="#14532d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".35"/>
+        <rect x="236" y="118" width="144" height="116" rx="18" fill="#ecfdf5" stroke="#a7f3d0"/>
+        <circle cx="262" cy="148" r="11" fill="#059669"/>
+        <path d="m257 148 3.4 3.4L267 144.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="282" y="142" width="78" height="9" rx="4.5" fill="#bbf7d0"/>
+        <circle cx="262" cy="182" r="11" fill="#059669"/>
+        <path d="m257 182 3.4 3.4L267 178.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="282" y="176" width="62" height="9" rx="4.5" fill="#bbf7d0"/>
+        <circle cx="262" cy="216" r="11" fill="#fcd34d"/>
+        <rect x="282" y="210" width="70" height="9" rx="4.5" fill="#d1fae5"/>
+        <circle cx="332" cy="52" r="24" fill="#fcd34d"/>
+        <path d="M322 52.5 329.5 60 343 45" stroke="#92400e" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
         </div>
+        <p class="aside-foot">Data murid hanya bisa dilihat oleh tutor dan orang tua yang memiliki PIN.</p>
+      </aside>
 
-        <form id="loginForm" onsubmit="handleLogin(event)">
-          <div class="auth-field">
-            <label for="loginEmailInput">Email</label>
-            <input type="email" id="loginEmailInput" autocomplete="username" maxlength="100" placeholder="email@contoh.com" required />
-          </div>
-          <div class="auth-field">
-            <label for="loginPasswordInput">Password</label>
-            <input type="password" id="loginPasswordInput" autocomplete="current-password" maxlength="72" required />
-          </div>
-          <div class="form-check mb-3">
-            <input class="form-check-input" type="checkbox" id="showPwLogin" />
-            <label class="form-check-label small" for="showPwLogin">Tampilkan password</label>
-          </div>
-          <div class="text-danger small mb-2 d-none" id="loginError"></div>
-          <button type="submit" class="btn btn-olive w-100 py-2">Masuk</button>
-        </form>
+      <!-- Kolom kanan: form -->
+      <section class="auth-main">
+        <a class="brand-mark auth-main-brand" href="#" aria-label="ourTutorify">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 4 2.5 8.8 12 13.6l9.5-4.8L12 4Z"/>
+            <path d="M6.5 11.2v4.3c0 1.4 2.5 2.9 5.5 2.9s5.5-1.5 5.5-2.9v-4.3"/>
+            <path d="M21.5 8.8v5"/>
+          </svg>
+        </span>
+        <span class="brand-text"><span class="brand-our">our</span><span class="brand-main">Tutorify</span></span>
+        </a>
 
-        <form id="registerForm" class="d-none" onsubmit="handleRegister(event)">
-          <div class="auth-field">
-            <label for="regName">Nama lengkap</label>
-            <input type="text" id="regName" autocomplete="name" minlength="2" maxlength="100" required />
-          </div>
-          <div class="auth-field">
-            <label for="regEmail">Email</label>
-            <input type="email" id="regEmail" autocomplete="email" maxlength="100" placeholder="email@contoh.com" required />
-          </div>
-          <div class="auth-field">
-            <label for="regPhone">Nomor HP / WhatsApp (opsional)</label>
-            <input type="tel" id="regPhone" autocomplete="tel" maxlength="20" placeholder="0812xxxxxxxx" />
-          </div>
-          <div class="auth-field">
-            <label for="regPassword">Password</label>
-            <input type="password" id="regPassword" autocomplete="new-password" minlength="8" maxlength="72" required />
-          </div>
-          <div class="auth-hint">Minimal 8 karakter.</div>
-          <div class="auth-field">
-            <label for="regPassword2">Ulangi password</label>
-            <input type="password" id="regPassword2" autocomplete="new-password" minlength="8" maxlength="72" required />
-          </div>
-          <div class="form-check mb-3">
-            <input class="form-check-input" type="checkbox" id="regShowPw" />
-            <label class="form-check-label small" for="regShowPw">Tampilkan password</label>
-          </div>
-          <div class="text-danger small mb-2 d-none" id="regError"></div>
-          <button type="submit" class="btn btn-olive w-100 py-2">Buat Akun Tutor</button>
-        </form>
+        <div class="auth-panel">
+          <h1 class="auth-title" id="authTitle">Selamat datang kembali</h1>
+          <p class="auth-sub" id="authSub">Masuk untuk mengelola murid, absensi, nilai, dan tagihan les Anda.</p>
 
-        <div class="auth-switch" id="authSwitchLogin">Belum punya akun? <button type="button" data-auth-tab="register">Buat akun</button></div>
-        <div class="auth-switch d-none" id="authSwitchRegister">Sudah punya akun? <button type="button" data-auth-tab="login">Masuk</button></div>
-        <div class="auth-switch">Orang tua murid? <a href="/frontend/parent.html" style="color:var(--olive);font-weight:600">Lihat perkembangan anak</a></div>
-      </div>
+          <div class="role-cards" role="group" aria-label="Pilih jenis akun">
+            <button type="button" class="role-card" data-role="tutor" aria-pressed="true">
+              <span class="role-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.5 8.8 12 13.6l9.5-4.8L12 4Z"/><path d="M6.5 11.2v4.3c0 1.4 2.5 2.9 5.5 2.9s5.5-1.5 5.5-2.9v-4.3"/><path d="M21.5 8.8v5"/></svg></span>
+              <span class="role-name">Tutor</span>
+              <span class="role-hint">Kelola murid &amp; les</span>
+            </button>
+            <button type="button" class="role-card" data-role="parent" aria-pressed="false">
+              <span class="role-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M17.5 14.6c2.6.3 4.5 2 4.5 5"/></svg></span>
+              <span class="role-name">Orang Tua</span>
+              <span class="role-hint">Pantau anak dengan PIN</span>
+            </button>
+          </div>
+
+          <!-- Tutor: masuk atau daftar -->
+          <div id="tutorBlock">
+            <div class="auth-tabs" role="tablist">
+              <button type="button" class="auth-tab active" data-auth-tab="login" role="tab">Masuk</button>
+              <button type="button" class="auth-tab" data-auth-tab="register" role="tab">Daftar</button>
+            </div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)">
+          <div class="auth-field">
+            <span class="field-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span>
+            <div class="field-body">
+              <label for="loginEmailInput">Email</label>
+              <input id="loginEmailInput" type="email" autocomplete="username" maxlength="100" placeholder="email@contoh.com" required />
+            </div>
+          </div>
+          <div class="auth-field">
+            <span class="field-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+            <div class="field-body">
+              <label for="loginPasswordInput">Password</label>
+              <input id="loginPasswordInput" type="password" autocomplete="current-password" maxlength="72" required />
+            </div>
+            <button type="button" class="pw-toggle" data-toggle-pw="loginPasswordInput" aria-pressed="false" aria-label="Tampilkan password"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+              <div class="text-danger small mb-2 d-none" id="loginError" role="alert"></div>
+              <button type="submit" class="btn btn-olive w-100 py-2 mt-1">Masuk</button>
+            </form>
+
+            <form id="registerForm" class="d-none" onsubmit="handleRegister(event)">
+          <div class="auth-field">
+            <span class="field-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span>
+            <div class="field-body">
+              <label for="regName">Nama lengkap</label>
+              <input id="regName" type="text" autocomplete="name" minlength="2" maxlength="100" required />
+            </div>
+          </div>
+          <div class="auth-field">
+            <span class="field-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span>
+            <div class="field-body">
+              <label for="regEmail">Email</label>
+              <input id="regEmail" type="email" autocomplete="email" maxlength="100" placeholder="email@contoh.com" required />
+            </div>
+          </div>
+          <div class="auth-field">
+            <span class="field-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 5 5l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15 15 0 0 1 4.5 5.5a2 2 0 0 1 2-2Z"/></svg></span>
+            <div class="field-body">
+              <label for="regPhone">Nomor HP / WhatsApp (opsional)</label>
+              <input id="regPhone" type="tel" autocomplete="tel" maxlength="20" placeholder="0812xxxxxxxx" />
+            </div>
+          </div>
+          <div class="auth-field">
+            <span class="field-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+            <div class="field-body">
+              <label for="regPassword">Password</label>
+              <input id="regPassword" type="password" autocomplete="new-password" minlength="8" maxlength="72" required />
+            </div>
+            <button type="button" class="pw-toggle" data-toggle-pw="regPassword" aria-pressed="false" aria-label="Tampilkan password"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+              <div class="auth-hint">Minimal 8 karakter.</div>
+          <div class="auth-field">
+            <span class="field-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+            <div class="field-body">
+              <label for="regPassword2">Ulangi password</label>
+              <input id="regPassword2" type="password" autocomplete="new-password" minlength="8" maxlength="72" required />
+            </div>
+            <button type="button" class="pw-toggle" data-toggle-pw="regPassword2" aria-pressed="false" aria-label="Tampilkan password"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+              <div class="text-danger small mb-2 d-none" id="regError" role="alert"></div>
+              <button type="submit" class="btn btn-olive w-100 py-2 mt-1">Buat Akun Tutor</button>
+            </form>
+
+            <div class="auth-switch" id="authSwitchLogin">Belum punya akun? <button type="button" data-auth-tab="register">Buat akun</button></div>
+            <div class="auth-switch d-none" id="authSwitchRegister">Sudah punya akun? <button type="button" data-auth-tab="login">Masuk</button></div>
+          </div>
+
+          <!-- Orang tua: cukup PIN dari tutor -->
+          <div id="parentBlock" class="d-none">
+            <form id="authPinForm" novalidate>
+              <label for="authPinInput" class="pin-label">PIN anak</label>
+              <input id="authPinInput" class="pin-input" type="text" inputmode="text" autocomplete="off" autocapitalize="characters"
+                     spellcheck="false" maxlength="10" placeholder="••••••" aria-describedby="authPinError" required />
+              <div id="authPinError" class="text-danger small mt-2 d-none" role="alert"></div>
+              <button type="submit" class="btn btn-olive w-100 py-2 mt-3" id="authPinSubmit">Lihat perkembangan</button>
+            </form>
+            <p class="auth-note">PIN terdiri dari 6 huruf dan angka. Belum punya? Minta ke tutor anak Anda.</p>
+          </div>
+        </div>
+      </section>
     </div>
   </main>
 
-  <!-- 1. Top Navigation: Kanan atas Login/Signup -> berubah menjadi Profil saat masuk -->
-  <nav class="navbar navbar-expand-lg navbar-custom sticky-top py-3 dashboard-only d-none">
-    <div class="container">
-      <a class="navbar-brand brand-mark" href="#" aria-label="ourTutorify">
-        <span class="brand-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 4 2.5 8.8 12 13.6l9.5-4.8L12 4Z"/>
-            <path d="M6.5 11.2v4.3c0 1.4 2.5 2.9 5.5 2.9s5.5-1.5 5.5-2.9v-4.3"/>
-            <path d="M21.5 8.8v5"/>
-          </svg>
-        </span>
-        <span class="brand-text"><span class="brand-our">our</span><span class="brand-main">Tutorify</span></span>
+  <!-- 0b. Halaman depan publik: tampil untuk pengunjung yang belum masuk -->
+  <div id="landingPage" class="landing-only d-none">
+
+    <div class="land-nav-wrap">
+      <nav class="land-nav" aria-label="Menu utama">
+        <a class="brand-mark" href="#" aria-label="ourTutorify">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 4 2.5 8.8 12 13.6l9.5-4.8L12 4Z"/><path d="M6.5 11.2v4.3c0 1.4 2.5 2.9 5.5 2.9s5.5-1.5 5.5-2.9v-4.3"/><path d="M21.5 8.8v5"/>
+            </svg>
+          </span>
+          <span class="brand-text"><span class="brand-our">our</span><span class="brand-main">Tutorify</span></span>
+        </a>
+        <div class="land-links">
+          <a href="#fitur">Fitur</a>
+          <a href="#cara-kerja">Cara Kerja</a>
+          <a href="#untuk-orang-tua">Untuk Orang Tua</a>
+          <a href="#faq">Pertanyaan Umum</a>
+        </div>
+        <div class="land-actions">
+          <a class="btn-ghost" href="#masuk">Masuk</a>
+          <a class="btn btn-olive" href="#daftar">Daftar</a>
+        </div>
+        <button type="button" class="land-burger" id="landBurger" aria-label="Buka menu" aria-expanded="false" aria-controls="landMenu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div class="land-menu" id="landMenu">
+          <a href="#fitur">Fitur</a>
+          <a href="#cara-kerja">Cara Kerja</a>
+          <a href="#untuk-orang-tua">Untuk Orang Tua</a>
+          <a href="#faq">Pertanyaan Umum</a>
+          <div class="land-menu-actions">
+            <a class="btn-ghost" href="#masuk">Masuk</a>
+            <a class="btn btn-olive" href="#daftar">Daftar</a>
+          </div>
+        </div>
+      </nav>
+    </div>
+
+    <header class="land-hero">
+      <div class="container">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-6">
+            <span class="eyebrow">Untuk tutor privat dan orang tua murid</span>
+            <h1 class="land-h1">Les privat jadi lebih tertata, dari absensi sampai <em>tagihan</em>.</h1>
+            <p class="land-lead">ourTutorify membantu tutor mencatat murid, kehadiran, nilai, materi, dan tagihan di satu tempat. Orang tua bisa memantau perkembangan anak kapan saja, cukup dengan PIN.</p>
+            <div class="land-cta">
+              <a class="btn btn-olive" href="#daftar">Daftar sebagai Tutor</a>
+              <a class="btn-ghost" href="#orang-tua">Saya Orang Tua</a>
+            </div>
+            <p class="land-mini">Sudah punya akun? <a href="#masuk">Masuk</a></p>
+          </div>
+          <div class="col-lg-6">
+            <div class="mock-wrap" aria-hidden="true">
+              <div class="mock">
+                <div class="mock-bar"><span></span><span></span><span></span></div>
+                <div class="mock-body">
+                  <div class="mock-head"><strong>Rekap Absensi</strong><span class="chip chip-info">Oktober</span></div>
+                  <div class="mock-stats">
+                    <div class="mock-stat"><small>Pertemuan</small><b>24</b></div>
+                    <div class="mock-stat"><small>Murid aktif</small><b>8</b></div>
+                    <div class="mock-stat"><small>Kehadiran</small><b>96%</b></div>
+                  </div>
+                  <div class="mock-bars"><i style="height:38%"></i><i style="height:52%"></i><i style="height:44%"></i><i style="height:70%"></i><i style="height:60%"></i><i class="on" style="height:92%"></i><i style="height:48%"></i></div>
+                  <div class="mock-row"><span class="dot">A</span><span class="grow">Murid A</span><span class="chip chip-ok">Hadir</span></div>
+                  <div class="mock-row"><span class="dot">B</span><span class="grow">Murid B</span><span class="chip chip-ok">Hadir</span></div>
+                  <div class="mock-row"><span class="dot">C</span><span class="grow">Murid C</span><span class="chip chip-warn">Izin</span></div>
+                </div>
+              </div>
+              <div class="float-card pin"><small>PIN orang tua</small><b>A1B2C3</b></div>
+              <div class="float-card bill"><span class="chip chip-ok">Lunas</span> <span style="margin-left:.3rem">Tagihan Oktober</span></div>
+              <p class="mock-note">Ilustrasi tampilan, bukan data asli</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="container">
+      <div class="strip">
+        <div class="strip-item"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/><path d="m9 15.5 2 2 4-4"/></svg></span><span>Absensi dengan foto bukti</span></div>
+        <div class="strip-item"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg></span><span>Rekap bulanan setahun penuh</span></div>
+        <div class="strip-item"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg></span><span>Nilai dan grafik perkembangan</span></div>
+        <div class="strip-item"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></svg></span><span>Tagihan dan rekening tutor</span></div>
+      </div>
+    </section>
+
+    <section id="fitur" class="land-block land-section">
+      <div class="container">
+        <div class="land-head center">
+          <span class="land-kicker">Fitur</span>
+          <h2 class="land-h2">Semua yang dibutuhkan tutor, dalam satu tempat</h2>
+          <p class="land-sub">Tidak perlu lagi mencatat di banyak tempat. Kelola murid, sesi, nilai, materi, dan tagihan dari satu dasbor.</p>
+        </div>
+        <div class="row g-3">
+        <div class="col-md-6 col-lg-4">
+          <article class="feat">
+            <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M17.5 14.6c2.6.3 4.5 2 4.5 5"/></svg></div>
+            <h3>Data murid dan PIN</h3>
+            <p>Tambah murid beserta jenjang dan programnya. Setiap murid otomatis mendapat PIN 6 karakter untuk orang tua.</p>
+          </article>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <article class="feat">
+            <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/><path d="m9 15.5 2 2 4-4"/></svg></div>
+            <h3>Absensi dengan foto bukti</h3>
+            <p>Catat tanggal, topik, dan status hadir, izin, atau tidak hadir. Tambahkan foto bukti jika perlu.</p>
+          </article>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <article class="feat">
+            <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg></div>
+            <h3>Rekap setahun penuh</h3>
+            <p>Pilih bulan dan tahun untuk melihat jumlah pertemuan, murid aktif, dan kehadiran tiap murid. Kelas barengan dihitung satu pertemuan.</p>
+          </article>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <article class="feat">
+            <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg></div>
+            <h3>Nilai dan grafik</h3>
+            <p>Masukkan nilai ulangan beserta bobotnya. Rata-rata tertimbang dan grafik perkembangan dihitung otomatis.</p>
+          </article>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <article class="feat">
+            <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></div>
+            <h3>Materi belajar</h3>
+            <p>Bagikan file PDF atau DOCX, atau tautan Drive dan YouTube, untuk murid tertentu.</p>
+          </article>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <article class="feat">
+            <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></svg></div>
+            <h3>Tagihan dan rekening</h3>
+            <p>Buat tagihan bulanan, simpan rekening Anda, dan tandai lunas. Tagihan yang lewat jatuh tempo otomatis ditandai terlambat.</p>
+          </article>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cara-kerja" class="land-block alt land-section">
+      <div class="container">
+        <div class="land-head center">
+          <span class="land-kicker">Cara kerja</span>
+          <h2 class="land-h2">Mulai dalam tiga langkah</h2>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-4"><div class="step"><div class="step-num">1</div><h3>Daftar dan tambah murid</h3><p>Buat akun tutor, lalu tambahkan murid Anda. PIN untuk orang tua dibuat otomatis.</p></div></div>
+          <div class="col-md-4"><div class="step"><div class="step-num">2</div><h3>Catat setiap sesi</h3><p>Isi absensi dan topik setelah les, masukkan nilai, bagikan materi, dan buat tagihan bulanan.</p></div></div>
+          <div class="col-md-4"><div class="step"><div class="step-num">3</div><h3>Orang tua memantau</h3><p>Berikan PIN ke orang tua. Mereka bisa melihat perkembangan anak tanpa perlu membuat akun.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="untuk-orang-tua" class="land-block land-section">
+      <div class="container">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-6">
+            <span class="land-kicker">Untuk orang tua</span>
+            <h2 class="land-h2">Orang tua cukup membawa PIN</h2>
+            <p class="land-sub">Tanpa membuat akun dan tanpa kata sandi. Masukkan PIN dari tutor, lalu lihat perkembangan anak Anda.</p>
+            <ul class="parent-list">
+              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Riwayat les beserta topik dan foto bukti</span></li>
+              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Daftar nilai dan grafik perkembangannya</span></li>
+              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Materi yang dibagikan tutor</span></li>
+              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Tagihan, rekening tutor, dan tombol &ldquo;Saya sudah transfer&rdquo; dengan unggah bukti</span></li>
+              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Bisa memantau lebih dari satu anak</span></li>
+            </ul>
+            <a class="btn btn-olive" href="#orang-tua">Masukkan PIN</a>
+          </div>
+          <div class="col-lg-6">
+            <div class="pin-card" aria-hidden="true">
+              <small>PIN anak</small>
+              <div class="pin-demo">A1B2C3</div>
+              <span class="chip chip-ok">Hanya lihat</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="land-block alt land-section">
+      <div class="container">
+        <div class="land-head center">
+          <span class="land-kicker">Pertanyaan umum</span>
+          <h2 class="land-h2">Yang sering ditanyakan</h2>
+        </div>
+        <div class="faq">
+        <details>
+          <summary>Apa itu ourTutorify?</summary>
+          <p>Aplikasi web untuk tutor privat mengelola murid, absensi, nilai, materi, dan tagihan, sekaligus memberi orang tua jendela untuk memantau perkembangan anaknya.</p>
+        </details>
+        <details>
+          <summary>Bagaimana orang tua mendapat akses?</summary>
+          <p>Tutor memberikan PIN 6 karakter milik murid. Orang tua memasukkannya di halaman masuk, tanpa perlu membuat akun.</p>
+        </details>
+        <details>
+          <summary>Apakah orang tua bisa mengubah data?</summary>
+          <p>Tidak. Orang tua hanya bisa melihat. Satu-satunya yang bisa dilakukan adalah menandai tagihan sebagai &ldquo;sudah transfer&rdquo; dan melampirkan foto bukti, lalu tutor yang memeriksa dan menandai lunas.</p>
+        </details>
+        <details>
+          <summary>Apakah pembayaran diproses lewat website?</summary>
+          <p>Tidak. Website hanya menampilkan rekening tutor dan mencatat status tagihan. Orang tua mentransfer sendiri ke rekening tutor.</p>
+        </details>
+        <details>
+          <summary>Bagaimana dengan kelas barengan?</summary>
+          <p>Setiap murid tetap punya catatan absensinya sendiri, tetapi pada rekap bulanan sesi yang sama dihitung sebagai satu pertemuan.</p>
+        </details>
+        <details>
+          <summary>Apakah data murid aman?</summary>
+          <p>Kata sandi tutor disimpan terenkripsi, setiap tutor hanya melihat murid miliknya, dan orang tua hanya melihat anak yang PIN-nya mereka masukkan. Percobaan PIN yang salah juga dibatasi.</p>
+        </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="container" style="margin-top: 5rem;">
+      <div class="cta-band">
+        <h2>Siap merapikan les privat Anda?</h2>
+        <p>Daftar sebagai tutor, tambahkan murid pertama, dan catat sesi pertama Anda hari ini.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          <a class="btn btn-light" href="#daftar">Daftar sebagai Tutor</a>
+          <a class="btn-line" href="#masuk">Masuk</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="land-footer">
+      <div class="container">
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <a class="brand-mark" href="#" aria-label="ourTutorify">
+              <span class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 4 2.5 8.8 12 13.6l9.5-4.8L12 4Z"/><path d="M6.5 11.2v4.3c0 1.4 2.5 2.9 5.5 2.9s5.5-1.5 5.5-2.9v-4.3"/><path d="M21.5 8.8v5"/>
+            </svg>
+          </span>
+          <span class="brand-text"><span class="brand-our">our</span><span class="brand-main">Tutorify</span></span>
+            </a>
+            <p class="mt-3 mb-0" style="max-width: 26rem; font-size: .92rem;">Ruang kerja tutor privat untuk mencatat murid, sesi, nilai, materi, dan tagihan, dengan jendela baca bagi orang tua.</p>
+          </div>
+          <div class="col-6 col-lg-3 offset-lg-1">
+            <h4>Menu</h4>
+            <ul>
+              <li><a href="#fitur">Fitur</a></li>
+              <li><a href="#cara-kerja">Cara Kerja</a></li>
+              <li><a href="#untuk-orang-tua">Untuk Orang Tua</a></li>
+              <li><a href="#faq">Pertanyaan Umum</a></li>
+            </ul>
+          </div>
+          <div class="col-6 col-lg-3">
+            <h4>Akun</h4>
+            <ul>
+              <li><a href="#masuk">Masuk tutor</a></li>
+              <li><a href="#daftar">Daftar tutor</a></li>
+              <li><a href="#orang-tua">Masuk orang tua</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="copy">&copy; 2026 ourTutorify. Hak cipta dilindungi.</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 1. Dasbor tutor: sidebar + bilah atas + satu tampilan per menu -->
+  <div id="appShell" class="app-shell dashboard-only d-none">
+
+    <aside class="app-sidebar" id="appSidebar" aria-label="Navigasi dasbor">
+      <a class="brand-mark side-brand" href="#dashboard" aria-label="ourTutorify">
+            <span class="brand-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 4 2.5 8.8 12 13.6l9.5-4.8L12 4Z"/><path d="M6.5 11.2v4.3c0 1.4 2.5 2.9 5.5 2.9s5.5-1.5 5.5-2.9v-4.3"/><path d="M21.5 8.8v5"/>
+              </svg>
+            </span>
+            <span class="brand-text"><span class="brand-our">our</span><span class="brand-main">Tutorify</span></span>
       </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="navMenu">
-        <ul class="navbar-nav mx-auto gap-lg-3">
-          <li class="nav-item"><a class="nav-link text-dark" href="#visi-misi">Visi & Misi</a></li>
-          <li class="nav-item dashboard-only d-none"><a class="nav-link text-dark" href="#absensi-chart">Absensi & Chart</a></li>
-          <li class="nav-item dashboard-only d-none"><a class="nav-link text-dark" href="#materi-pdf">Materi PDF</a></li>
-          <li class="nav-item dashboard-only d-none"><a class="nav-link text-dark" href="#pembayaran">Pembayaran</a></li>
-        </ul>
-        <div id="accountActionArea"></div>
+      <nav class="side-nav">
+          <a class="side-link" href="#dashboard" data-view="dashboard"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Dashboard</span></a>
+          <a class="side-link" href="#murid" data-view="murid"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M17.5 14.6c2.6.3 4.5 2 4.5 5"/></svg><span>Murid</span></a>
+          <a class="side-link" href="#absensi" data-view="absensi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/><path d="m9 15.5 2 2 4-4"/></svg><span>Absensi & Rekap</span></a>
+          <a class="side-link" href="#nilai" data-view="nilai"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg><span>Nilai</span></a>
+          <a class="side-link" href="#materi" data-view="materi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg><span>Materi</span></a>
+          <a class="side-link" href="#pembayaran" data-view="pembayaran"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></svg><span>Pembayaran</span></a>
+      </nav>
+      <div class="side-foot">
+        <button type="button" class="side-link side-btn" id="sideGuide"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.8.4-1.1 1-1.1 1.8M12 17h.01"/></svg><span>Panduan</span></button>
       </div>
-    </div>
-  </nav>
+    </aside>
+    <div class="app-backdrop d-none" id="appBackdrop"></div>
 
-  <!-- 2. Hero Visi & Misi + Gambar Latar di Bawah Judul -->
-  <header id="visi-misi" class="container pt-5 pb-4 dashboard-only d-none">
-    <div class="row justify-content-center text-center mb-4">
-      <div class="col-lg-10">
-        <h1 class="hero-title mb-3">Belajar privat lebih terarah, transparan, dan bertumbuh.</h1>
-        <p class="text-secondary fs-5 mx-auto mb-2" style="max-width: 760px;">
-          <strong>Visi:</strong> Menjadi ruang pendampingan belajar privat yang menumbuhkan kemandirian akademik murid dengan komunikasi yang terbuka antara guru dan orang tua.
-        </p>
-        <p class="text-secondary fs-6 mx-auto" style="max-width: 760px;">
-          <strong>Misi:</strong> Menyediakan catatan kehadiran bulanan, materi belajar terstruktur, grafik perkembangan, serta alur administrasi dan pembayaran yang jelas.
-        </p>
-      </div>
-    </div>
-
-    <div class="hero-media-frame">
-      <img
-        src="https://alexandreia.org/wp-content/uploads/2025/09/vecteezy_a-group-of-students-sit-around-a-table-studying-together_47785477-1024x682.jpg"
-        alt="Sekelompok siswa belajar bersama di sekeliling meja"
-        referrerpolicy="no-referrer"
-        onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=80';"
-      />
-    </div>
-  </header>
-
-  <!-- 3. Absensi Bulan Ini & Bulan Lalu + Tampilan Chart + Data Database -->
-  <section id="absensi-chart" class="section-block dashboard-only d-none">
-    <div class="container">
-      <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
-        <div>
-          <span class="text-uppercase small fw-semibold" style="color: var(--olive);">Rekap & Visualisasi</span>
-          <h2 class="fw-semibold mt-1 mb-0">Absensi Bulan Ini & Bulan Lalu</h2>
+    <div class="app-main">
+      <header class="app-top">
+        <button type="button" class="app-burger" id="appBurger" aria-label="Buka menu" aria-controls="appSidebar" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div class="app-title">
+          <h1 id="appTitle">Dashboard</h1>
+          <small id="appDate"></small>
         </div>
-      </div>
-
-      <div class="row g-4 mb-4">
-        <div class="col-md-4">
-          <div class="card-clean">
-            <div class="text-secondary small">Kehadiran Bulan Ini</div>
-            <div class="stat-number my-1" id="statBulanIni">—</div>
-            <div class="text-secondary small" id="statMuridAktif">Memuat jumlah murid aktif...</div>
+        <div class="app-user">
+          <button type="button" class="avatar-btn" id="userMenuBtn" aria-haspopup="true" aria-expanded="false">
+            <span class="avatar" id="avatarInitials">T</span>
+            <span class="avatar-name" id="avatarName"></span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="user-menu" id="userMenu" role="menu">
+            <div class="user-menu-head"><strong id="menuName"></strong><small id="menuEmail"></small></div>
+            <a href="#profil" role="menuitem"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profil saya</span></a>
+            <a href="#ubah-password" role="menuitem"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><span>Ubah password</span></a>
+            <button type="button" id="menuGuide" role="menuitem"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.8.4-1.1 1-1.1 1.8M12 17h.01"/></svg><span>Panduan penggunaan</span></button>
+            <hr />
+            <button type="button" id="menuLogout" class="danger" role="menuitem"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H9"/><path d="m16 8 4 4-4 4M20 12H9"/></svg><span>Keluar</span></button>
           </div>
         </div>
-        <div class="col-md-4">
-          <div class="card-clean">
-            <div class="text-secondary small">Kehadiran Bulan Lalu</div>
-            <div class="stat-number my-1" id="statBulanLalu">—</div>
-            <div class="text-secondary small">Belum dihitung dari data absensi</div>
-          </div>
-        </div>
-        <div class="col-md-4">
-          <div class="card-clean">
-            <div class="text-secondary small">Tingkat Penyelesaian Sesi</div>
-            <div class="stat-number my-1">—</div>
-            <div class="text-secondary small">Belum dihitung dari data absensi</div>
-          </div>
-        </div>
-      </div>
+      </header>
 
-      <div class="row g-4">
-        <div class="col-lg-6">
-          <div class="card-clean">
-            <h5 class="fw-semibold mb-3" id="chartLeftTitle">Chart Kehadiran & Murid Aktif (Bulan Lalu vs Bulan Ini)</h5>
-            <canvas id="attendanceChart" height="190"></canvas>
-          </div>
-        </div>
-        <div class="col-lg-6">
-          <div class="card-clean">
-            <h5 class="fw-semibold mb-3" id="chartRightTitle">Chart Perkembangan Nilai & Evaluasi Belajar</h5>
-            <canvas id="progressChart" height="190"></canvas>
-          </div>
-        </div>
-      </div>
+      <main class="app-content">
 
-      <!-- Tabel Data Langsung dari Database -->
-      <div class="row g-4 mt-2">
-        <div class="col-lg-6">
-          <div class="card-clean">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-              <h5 class="fw-semibold mb-0">Daftar Murid Terdaftar</h5>
-              <button class="btn btn-sm btn-outline-dark rounded-pill" onclick="loadStudentsFromApi()">Refresh</button>
+        <!-- Dashboard -->
+        <section class="view d-none" data-view="dashboard">
+          <div class="card-clean welcome mb-3">
+            <div>
+              <h2 class="h4 fw-semibold mb-1" id="ovGreeting">Halo!</h2>
+              <p class="text-secondary mb-0" id="ovSub">Ringkasan les privat Anda.</p>
             </div>
-            <div class="table-responsive">
-              <table class="table table-sm align-middle mb-0">
-                <thead>
-                  <tr>
-                    <th>ID</th>
-                    <th>Nama</th>
-                    <th>Jenjang</th>
-                    <th>Program</th>
-                  </tr>
-                </thead>
-                <tbody id="studentsTableBody">
-                  <tr>
-                    <td colspan="4" class="text-secondary small">Memuat data murid...</td>
-                  </tr>
-                </tbody>
-              </table>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-sm btn-olive" onclick="openAttendanceModal()">+ Catat Absensi</button>
+              <button type="button" class="btn btn-sm btn-outline-dark rounded-pill" onclick="openStudentModal()">+ Tambah Murid</button>
+              <button type="button" class="btn btn-sm btn-outline-dark rounded-pill" onclick="openGradeModal()">+ Input Nilai</button>
+              <button type="button" class="btn btn-sm btn-outline-dark rounded-pill" onclick="openMaterialModal()">+ Tambah Materi</button>
+              <button type="button" class="btn btn-sm btn-outline-dark rounded-pill" onclick="openPaymentModal()">+ Tambah Tagihan</button>
+            </div>
+          </div>
+          <div class="row g-3 mb-3">
+        <div class="col-6 col-lg-3">
+          <div class="tile ">
+            <div class="tile-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M17.5 14.6c2.6.3 4.5 2 4.5 5"/></svg></div>
+            <div class="tile-body">
+              <div class="tile-label" id="ovStudentsLabel">Murid aktif</div>
+              <div class="tile-num" id="ovStudents">—</div>
+              <div class="tile-sub" id="ovStudentsSub"></div>
             </div>
           </div>
         </div>
-
-        <div class="col-lg-6">
-          <div class="card-clean">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-              <h5 class="fw-semibold mb-0">Riwayat Sesi & Absensi Terkini</h5>
-              <button class="btn btn-sm btn-outline-dark rounded-pill" onclick="loadAttendanceSummaryFromApi()">Refresh</button>
-            </div>
-            <div class="table-responsive">
-              <table class="table table-sm align-middle mb-0">
-                <thead>
-                  <tr>
-                    <th>Murid</th>
-                    <th>Topik</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody id="attendancesTableBody">
-                  <tr>
-                    <td colspan="3" class="text-secondary small">Memuat riwayat absensi...</td>
-                  </tr>
-                </tbody>
-              </table>
+        <div class="col-6 col-lg-3">
+          <div class="tile ">
+            <div class="tile-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/><path d="m9 15.5 2 2 4-4"/></svg></div>
+            <div class="tile-body">
+              <div class="tile-label" id="ovMonthLabel">Pertemuan bulan ini</div>
+              <div class="tile-num" id="ovMonth">—</div>
+              <div class="tile-sub" id="ovMonthSub"></div>
             </div>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
+        <div class="col-6 col-lg-3">
+          <div class="tile ">
+            <div class="tile-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></svg></div>
+            <div class="tile-body">
+              <div class="tile-label" id="ovUnpaidLabel">Belum dibayar</div>
+              <div class="tile-num" id="ovUnpaid">—</div>
+              <div class="tile-sub" id="ovUnpaidSub"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="tile tile-late">
+            <div class="tile-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.5 20h19L12 4Z"/><path d="M12 10v4M12 17h.01"/></svg></div>
+            <div class="tile-body">
+              <div class="tile-label" id="ovLateLabel">Tagihan terlambat</div>
+              <div class="tile-num" id="ovLate">—</div>
+              <div class="tile-sub" id="ovLateSub"></div>
+            </div>
+          </div>
+        </div>
+          </div>
+          <div class="row g-3">
+            <div class="col-lg-7">
+              <div class="card-clean">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h5 class="fw-semibold mb-0">Sesi terbaru</h5>
+                  <a href="#absensi" class="small fw-semibold" style="color: var(--olive);">Lihat semua</a>
+                </div>
+                <div id="ovSessions"><p class="text-secondary small mb-0">Memuat...</p></div>
+              </div>
+            </div>
+            <div class="col-lg-5">
+              <div class="card-clean">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h5 class="fw-semibold mb-0">Tagihan perlu perhatian</h5>
+                  <a href="#pembayaran" class="small fw-semibold" style="color: var(--olive);">Lihat semua</a>
+                </div>
+                <div id="ovBills"><p class="text-secondary small mb-0">Memuat...</p></div>
+              </div>
+            </div>
+          </div>
+        </section>
 
-  <!-- 4. Daftar File PDF Materi-Materi -->
-  <section id="materi-pdf" class="section-block dashboard-only d-none">
-    <div class="container">
+        <!-- Murid -->
+        <section class="view d-none" data-view="murid">
+          <div class="row g-4">
+            <div class="col-12">
+              <div class="card-clean">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h5 class="fw-semibold mb-0">Daftar Murid Terdaftar</h5>
+                  <button class="btn btn-sm btn-outline-dark rounded-pill" onclick="loadStudentsFromApi()">Refresh</button>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-sm align-middle mb-0">
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Nama</th>
+                        <th>Jenjang</th>
+                        <th>Program</th>
+                      </tr>
+                    </thead>
+                    <tbody id="studentsTableBody">
+                      <tr>
+                        <td colspan="4" class="text-secondary small">Memuat data murid...</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Absensi & rekap -->
+        <section id="absensi-chart" class="view d-none" data-view="absensi">
+          <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+            <div>
+              <span class="text-uppercase small fw-semibold" style="color: var(--olive);">Rekap & Visualisasi</span>
+              <h2 class="fw-semibold mt-1 mb-0">Absensi Bulan Ini & Bulan Lalu</h2>
+            </div>
+          </div>
+
+          <div class="row g-4 mb-4">
+            <div class="col-md-4">
+              <div class="card-clean">
+                <div class="text-secondary small">Kehadiran Bulan Ini</div>
+                <div class="stat-number my-1" id="statBulanIni">—</div>
+                <div class="text-secondary small" id="statMuridAktif">Memuat jumlah murid aktif...</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card-clean">
+                <div class="text-secondary small">Kehadiran Bulan Lalu</div>
+                <div class="stat-number my-1" id="statBulanLalu">—</div>
+                <div class="text-secondary small">Belum dihitung dari data absensi</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card-clean">
+                <div class="text-secondary small">Tingkat Penyelesaian Sesi</div>
+                <div class="stat-number my-1">—</div>
+                <div class="text-secondary small">Belum dihitung dari data absensi</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4">
+            <div class="col-12">
+              <div class="card-clean">
+                <h5 class="fw-semibold mb-3" id="chartLeftTitle">Chart Kehadiran & Murid Aktif (Bulan Lalu vs Bulan Ini)</h5>
+                <div class="chart-box-lg"><canvas id="attendanceChart" height="190"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabel rekap per murid disisipkan oleh recap.js tepat sebelum baris di bawah ini -->
+          <div class="row g-4 mt-2">
+            <div class="col-12">
+              <div class="card-clean">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h5 class="fw-semibold mb-0">Riwayat Sesi & Absensi Terkini</h5>
+                  <button class="btn btn-sm btn-outline-dark rounded-pill" onclick="loadAttendanceSummaryFromApi()">Refresh</button>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-sm align-middle mb-0">
+                    <thead>
+                      <tr>
+                        <th>Murid</th>
+                        <th>Topik</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="attendancesTableBody">
+                      <tr>
+                        <td colspan="3" class="text-secondary small">Memuat riwayat absensi...</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Nilai -->
+        <section class="view d-none" data-view="nilai">
+          <div class="row g-4">
+            <div class="col-12">
+              <div class="card-clean">
+                <h5 class="fw-semibold mb-3" id="chartRightTitle">Chart Perkembangan Nilai & Evaluasi Belajar</h5>
+                <div class="chart-box-lg"><canvas id="progressChart" height="190"></canvas></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Materi -->
+  <section id="materi-pdf" class="view d-none" data-view="materi">
+    <div>
       <div class="mb-4">
         <span class="text-uppercase small fw-semibold" style="color: var(--olive);">Sumber Belajar</span>
         <h2 class="fw-semibold mt-1 mb-0">File PDF Materi-Materi</h2>
@@ -336,9 +1034,9 @@
     </div>
   </section>
 
-  <!-- 5. Ringkasan Tagihan, Rekening Guru & Pengingat 1 Bulan -->
-  <section id="pembayaran" class="section-block dashboard-only d-none">
-    <div class="container">
+        <!-- Pembayaran -->
+  <section id="pembayaran" class="view d-none" data-view="pembayaran">
+    <div>
       <div class="alert alert-warning border-0 rounded-4 mb-4" role="alert">
         <strong>Tagihan terlambat:</strong> tagihan yang belum lunas otomatis berstatus <strong>terlambat</strong> mulai awal bulan berikutnya setelah bulan tagihan. Orang tua melihat peringatannya di halaman mereka.
       </div>
@@ -377,18 +1075,71 @@
     </div>
   </section>
 
-  <!-- 6. Bagian Paling Bawah: Learn More -> Guide Tutorial Website -->
-  <footer class="footer-guide dashboard-only d-none">
-    <div class="container text-center">
-      <h3 class="fw-semibold mb-2">Butuh panduan menggunakan ourTutorify?</h3>
-      <p class="text-secondary mx-auto mb-4" style="max-width: 620px;">
-        Pelajari langkah penggunaan untuk guru, orang tua, dan murid mulai dari cek absensi, membaca chart, mengunduh PDF materi, hingga pembayaran.
-      </p>
-      <button class="btn btn-olive" data-bs-toggle="modal" data-bs-target="#guideModal">
-        Learn More
-      </button>
+        <!-- Profil -->
+        <section class="view d-none" id="profileView" data-view="profil">
+          <div class="row g-4">
+            <div class="col-lg-6">
+              <div class="card-clean">
+                <h5 class="fw-semibold mb-1">Data akun</h5>
+                <p class="text-secondary small mb-3">Nama dan nomor HP Anda. Email dipakai untuk masuk dan tidak bisa diubah.</p>
+                <form id="profileForm" novalidate>
+                  <div class="auth-field">
+                    <span class="field-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span>
+                    <div class="field-body"><label for="profName">Nama lengkap</label><input id="profName" type="text" minlength="2" maxlength="100" autocomplete="name" required /></div>
+                  </div>
+                  <div class="auth-field">
+                    <span class="field-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></span>
+                    <div class="field-body"><label for="profEmail">Email</label><input id="profEmail" type="email" disabled /></div>
+                  </div>
+                  <div class="auth-field">
+                    <span class="field-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 5 5l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15 15 0 0 1 4.5 5.5a2 2 0 0 1 2-2Z"/></svg></span>
+                    <div class="field-body"><label for="profPhone">Nomor HP / WhatsApp (opsional)</label><input id="profPhone" type="tel" maxlength="20" autocomplete="tel" placeholder="0812xxxxxxxx" /></div>
+                  </div>
+                  <div class="small mb-2 d-none" id="profMsg" role="status"></div>
+                  <button type="submit" class="btn btn-olive" id="profSave">Simpan perubahan</button>
+                </form>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="card-clean" id="passwordCard">
+                <h5 class="fw-semibold mb-1">Ubah password</h5>
+                <p class="text-secondary small mb-3">Gunakan minimal 8 karakter. Setelah diganti, gunakan password baru saat masuk berikutnya.</p>
+                <form id="passwordForm" novalidate>
+            <div class="auth-field">
+              <span class="field-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+              <div class="field-body">
+                <label for="pwCurrent">Password saat ini</label>
+                <input id="pwCurrent" type="password" autocomplete="current-password" maxlength="72" required />
+              </div>
+              <button type="button" class="pw-toggle" data-toggle-pw="pwCurrent" aria-pressed="false" aria-label="Tampilkan password"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+            <div class="auth-field">
+              <span class="field-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+              <div class="field-body">
+                <label for="pwNew">Password baru</label>
+                <input id="pwNew" type="password" autocomplete="new-password" maxlength="72" required />
+              </div>
+              <button type="button" class="pw-toggle" data-toggle-pw="pwNew" aria-pressed="false" aria-label="Tampilkan password"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+            <div class="auth-field">
+              <span class="field-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
+              <div class="field-body">
+                <label for="pwNew2">Ulangi password baru</label>
+                <input id="pwNew2" type="password" autocomplete="new-password" maxlength="72" required />
+              </div>
+              <button type="button" class="pw-toggle" data-toggle-pw="pwNew2" aria-pressed="false" aria-label="Tampilkan password"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+                  <div class="small mb-2 d-none" id="pwMsg" role="status"></div>
+                  <button type="submit" class="btn btn-olive" id="pwSave">Ganti password</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
     </div>
-  </footer>
+  </div>
 
   <!-- Modal Guide Tutorial Website -->
   <div class="modal fade" id="guideModal" tabindex="-1">
@@ -399,11 +1150,12 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body">
-          <ol class="mb-0 lh-lg">
-            <li><strong>Akun & Profil:</strong> Masuk atau buat akun di halaman awal; setelah masuk, nama Anda tampil di kanan atas bersama tombol Keluar.</li>
-            <li><strong>Absensi & Chart:</strong> Pantau kehadiran bulan ini dan bulan lalu serta grafik perkembangan belajar.</li>
-            <li><strong>Materi PDF:</strong> Buka atau unduh file PDF materi yang tersedia sesuai kebutuhan belajar.</li>
-            <li><strong>Pembayaran & Batas 1 Bulan:</strong> Cek nomor rekening guru, kirim konfirmasi pembayaran, dan perhatikan notifikasi jika melewati 1 bulan.</li>
+          <ol class="mb-0">
+            <li><strong>Akun &amp; Profil:</strong> Masuk atau buat akun di halaman awal. Setelah masuk, klik nama Anda di kanan atas untuk membuka Profil, Ubah Password, atau Keluar.</li>
+            <li><strong>Dashboard &amp; Murid:</strong> Lihat ringkasan, lalu tambahkan murid. Setiap murid otomatis mendapat PIN yang diberikan ke orang tua.</li>
+            <li><strong>Absensi &amp; Rekap:</strong> Catat sesi dengan topik dan foto bukti, lalu pilih bulan dan tahun untuk melihat rekap kehadiran.</li>
+            <li><strong>Nilai &amp; Materi:</strong> Input nilai untuk melihat grafik perkembangan, dan bagikan materi lewat file atau tautan.</li>
+            <li><strong>Pembayaran:</strong> Atur rekening, buat tagihan bulanan, dan tandai lunas setelah pembayaran diterima.</li>
           </ol>
         </div>
       </div>
@@ -414,5 +1166,6 @@
   <script src="/frontend/app.js"></script>
   <script src="/frontend/manage.js"></script>
   <script src="/frontend/recap.js"></script>
+  <script src="/frontend/shell.js"></script>
 </body>
 </html>

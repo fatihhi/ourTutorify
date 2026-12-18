@@ -241,8 +241,8 @@ function shiftRecapMonth(delta) {
 function injectRecapUi() {
   const section = document.getElementById("absensi-chart");
   const firstCard = document.getElementById("statBulanIni");
-  const studentsBody = document.getElementById("studentsTableBody");
-  if (!section || !firstCard || !studentsBody) return;
+  const historyBody = document.getElementById("attendancesTableBody");
+  if (!section || !firstCard || !historyBody) return;
 
   // Pilihan bulan & tahun, di sisi kanan judul
   section.querySelector(".d-flex.justify-content-between").insertAdjacentHTML("beforeend", `
@@ -274,8 +274,8 @@ function injectRecapUi() {
     </div></div>
   `;
 
-  // Tabel rekap per murid, di atas tabel murid dan riwayat absensi
-  studentsBody.closest(".row").insertAdjacentHTML("beforebegin", `
+  // Tabel rekap per murid, tepat di atas riwayat absensi
+  historyBody.closest(".row").insertAdjacentHTML("beforebegin", `
     <div class="row g-4 mt-2"><div class="col-12"><div class="card-clean">
       <h5 class="fw-semibold mb-1" id="recapTableTitle">Rekap per Murid</h5>
       <p class="text-secondary small mb-3">Jumlah absensi tiap murid pada bulan terpilih. Kelas barengan dihitung per murid.</p>

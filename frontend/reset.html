@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Password baru — ourTutorify</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/frontend/style.css" />
+  <link rel="stylesheet" href="/frontend/parent.css" />
+</head>
+<body>
+  <main class="gate">
+    <div class="gate-blob one" aria-hidden="true"></div>
+    <div class="gate-blob two" aria-hidden="true"></div>
+    <a class="brand-mark gate-brand" href="/frontend/index.html" aria-label="ourTutorify">
+      <span class="brand-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 4 2.5 8.8 12 13.6l9.5-4.8L12 4Z"/><path d="M6.5 11.2v4.3c0 1.4 2.5 2.9 5.5 2.9s5.5-1.5 5.5-2.9v-4.3"/><path d="M21.5 8.8v5"/>
+        </svg>
+      </span>
+      <span class="brand-text"><span class="brand-our">our</span><span class="brand-main">Tutorify</span></span>
+    </a>
+
+    <div class="gate-center">
+      <div class="gate-card">
+        <h1 class="gate-title">Buat password baru</h1>
+        <p class="gate-sub">Pilih password baru untuk akun tutor Anda (minimal 8 karakter).</p>
+
+        <div id="badLink" class="alert alert-danger small d-none" role="alert"></div>
+
+        <form id="resetForm" novalidate>
+          <label for="pw1" class="pin-label">Password baru</label>
+          <input id="pw1" class="form-control form-control-lg mb-3" type="password" autocomplete="new-password" minlength="8" maxlength="72" required />
+          <label for="pw2" class="pin-label">Ulangi password</label>
+          <input id="pw2" class="form-control form-control-lg" type="password" autocomplete="new-password" minlength="8" maxlength="72" required />
+          <div id="error" class="text-danger small mt-2 d-none" role="alert"></div>
+          <button type="submit" class="btn btn-olive w-100 py-2 mt-3" id="saveBtn">Simpan password</button>
+        </form>
+
+        <div id="done" class="d-none text-center">
+          <div class="alert alert-success small" role="status">Password berhasil diubah.</div>
+          <a class="btn btn-olive w-100 py-2" href="/frontend/index.html">Masuk sekarang</a>
+        </div>
+
+        <p class="gate-switch"><a href="/frontend/forgot.html">Minta tautan baru</a></p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    function setMsg(id, text) { const el = $(id); el.textContent = text || ""; el.classList.toggle("d-none", !text); }
+
+    // Token ada di bagian # (tidak ikut terkirim ke server atau tercatat di log); hapus dari bilah alamat
+    const match = location.hash.match(/token=([A-Za-z0-9_-]+)/);
+    const token = match ? match[1] : "";
+    history.replaceState(null, "", location.pathname);
+    if (!token) {
+      $("resetForm").classList.add("d-none");
+      setMsg("badLink", "Tautan tidak lengkap. Buka tautan dari email Anda, atau minta tautan baru.");
+    }
+
+    $("resetForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      setMsg("error", "");
+      const pw1 = $("pw1").value, pw2 = $("pw2").value;
+      if (pw1.length < 8) return setMsg("error", "Password minimal 8 karakter.");
+      if (new TextEncoder().encode(pw1).length > 72) return setMsg("error", "Password terlalu panjang (maksimal 72 byte).");
+      if (pw1 !== pw2) return setMsg("error", "Kedua password tidak sama.");
+      $("saveBtn").disabled = true;
+      try {
+        const res = await fetch("/api/auth/reset-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token, password: pw1 }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          $("resetForm").classList.add("d-none");
+          $("done").classList.remove("d-none");
+        } else {
+          setMsg("error", typeof data.detail === "string" ? data.detail : "Periksa kembali isian Anda.");
+        }
+      } catch (_) {
+        setMsg("error", "Tidak bisa terhubung ke server. Coba lagi.");
+      } finally {
+        $("saveBtn").disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

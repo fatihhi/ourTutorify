@@ -58,7 +58,7 @@ def get_current_user(request: Request) -> dict:
 
     with get_db_connection() as conn:
         with conn.cursor() as cur:
-            cur.execute("SELECT id, name, email, role FROM users WHERE id = %s;", (data["sub"],))
+            cur.execute("SELECT id, name, email, role, phone_number FROM users WHERE id = %s;", (data["sub"],))
             user = cur.fetchone()
     if not user:
         raise HTTPException(status_code=401, detail="Akun tidak ditemukan")
@@ -82,6 +82,16 @@ class RegisterRequest(BaseModel):
     email: str = Field(pattern=EMAIL_PATTERN, max_length=100)
     password: str = Field(min_length=8, max_length=72)
     phone_number: str | None = Field(default=None, max_length=20, pattern=r"^[0-9+\-\s()]{6,20}$")
+
+
+class ProfileUpdate(BaseModel):
+    name: str = Field(min_length=2, max_length=100)
+    phone_number: str | None = Field(default=None, max_length=20, pattern=r"^[0-9+\-\s()]{6,20}$")
+
+
+class PasswordChange(BaseModel):
+    current_password: str = Field(min_length=1, max_length=72)
+    new_password: str = Field(min_length=8, max_length=72)
 
 
 class LoginRequest(BaseModel):
@@ -163,3 +173,42 @@ def logout(response: Response):
 @router.get("/me")
 def me(user: dict = Depends(get_current_user)):
     return {"status": "success", "data": user}
+
+
+@router.put("/me")
+def update_me(body: ProfileUpdate, user: dict = Depends(get_current_user)):
+    """Ubah nama dan nomor HP akun yang sedang masuk. Email tidak bisa diubah."""
+    name = body.name.strip()
+    phone = (body.phone_number or "").strip() or None
+    try:
+        with get_db_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute("UPDATE users SET name = %s, phone_number = %s WHERE id = %s;", (name, phone, user["id"]))
+    except Exception:
+        raise HTTPException(status_code=500, detail="Gagal menyimpan perubahan, coba lagi nanti")
+    return {"status": "success", "data": {**user, "name": name, "phone_number": phone}}
+
+
+@router.post("/change-password")
+def change_password(body: PasswordChange, user: dict = Depends(get_current_user)):
+    if len(body.new_password.encode("utf-8")) > 72:
+        raise HTTPException(status_code=400, detail="Password baru terlalu panjang (maks 72 byte)")
+    if body.new_password == body.current_password:
+        raise HTTPException(status_code=400, detail="Password baru harus berbeda dari yang lama")
+    try:
+        with get_db_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute("SELECT password_hash FROM users WHERE id = %s;", (user["id"],))
+                row = cur.fetchone()
+                # 400 (bukan 401) agar halaman tidak mengira sesi berakhir
+                if not row or not verify_password(body.current_password, row["password_hash"]):
+                    raise HTTPException(status_code=400, detail="Password saat ini salah")
+                cur.execute(
+                    "UPDATE users SET password_hash = %s WHERE id = %s;",
+                    (hash_password(body.new_password), user["id"]),
+                )
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=500, detail="Gagal mengganti password, coba lagi nanti")
+    return {"status": "success", "message": "Password berhasil diganti"}

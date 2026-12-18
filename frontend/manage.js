@@ -265,9 +265,28 @@ async function submitAttendance(e) {
 // ==========================================
 // STATUS MASUK: dasbor hanya tampil untuk akun yang sudah login
 // ==========================================
+// Tiga tampilan: halaman depan (belum masuk), halaman masuk/daftar (#masuk, #daftar, #orang-tua), dan dasbor tutor
+const AUTH_ROUTES = { "#masuk": ["tutor", "login"], "#daftar": ["tutor", "register"], "#orang-tua": ["parent", null] };
+
+function showLoggedOutView() {
+  const route = AUTH_ROUTES[location.hash];
+  document.querySelectorAll(".landing-only").forEach((el) => el.classList.toggle("d-none", !!route));
+  document.querySelectorAll(".auth-only").forEach((el) => el.classList.toggle("d-none", !route));
+  if (route) {
+    showAuthRole(route[0]);
+    if (route[1]) showAuthTab(route[1]);
+    window.scrollTo(0, 0);
+  }
+}
+
 function setDashboardVisible(visible) {
   document.querySelectorAll(".dashboard-only").forEach((el) => el.classList.toggle("d-none", !visible));
-  document.querySelectorAll(".auth-only").forEach((el) => el.classList.toggle("d-none", visible));
+  if (visible) {
+    document.querySelectorAll(".auth-only, .landing-only").forEach((el) => el.classList.add("d-none"));
+    if (typeof onShellShown === "function") onShellShown(); // pilih tampilan dasbor sesuai alamat (shell.js)
+  } else {
+    showLoggedOutView();
+  }
 }
 
 function resetDashboardState() {
@@ -305,26 +324,24 @@ function resetDashboardState() {
 
 function renderLoggedOut() {
   currentUser = null;
-  document.getElementById("accountActionArea").innerHTML = "";
   resetDashboardState();
   const loginForm = document.getElementById("loginForm");
   const registerForm = document.getElementById("registerForm");
   if (loginForm) loginForm.reset();
   if (registerForm) registerForm.reset();
-  showAuthTab("login");
+  const pinForm = document.getElementById("authPinForm");
+  if (pinForm) pinForm.reset();
+  showAuthRole("tutor");
+  // Setelah keluar, kembali ke halaman depan (kecuali sedang membuka #masuk, #daftar, atau #orang-tua)
+  if (!AUTH_ROUTES[location.hash] && location.hash) history.replaceState(null, "", location.pathname + location.search);
   setDashboardVisible(false);
   window.scrollTo(0, 0);
 }
 
 function renderLoggedIn(user) {
   currentUser = user;
-  document.getElementById("accountActionArea").innerHTML = `
-    <div class="d-flex align-items-center gap-2">
-      <span class="small fw-medium" id="profileName"></span>
-      <button class="btn btn-sm btn-outline-dark rounded-pill" onclick="handleLogout()">Keluar</button>
-    </div>`;
-  // textContent (bukan innerHTML) supaya nama tidak bisa menyisipkan kode
-  document.getElementById("profileName").textContent = user.name;
+  if (typeof onShellLogin === "function") onShellLogin(user); // nama & avatar di bilah atas (shell.js)
+  if (AUTH_ROUTES[location.hash]) history.replaceState(null, "", location.pathname + location.search);
   setDashboardVisible(true);
 }
 
@@ -367,6 +384,61 @@ function showAuthTab(name) {
     : "Setelah daftar, Anda langsung masuk dan bisa menambahkan murid.";
   document.getElementById("loginError").classList.add("d-none");
   document.getElementById("regError").classList.add("d-none");
+}
+
+// Pilihan jenis akun: tutor (masuk/daftar) atau orang tua (PIN)
+function showAuthRole(role) {
+  const parent = role === "parent";
+  document.querySelectorAll(".role-card").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.role === role)));
+  document.getElementById("tutorBlock").classList.toggle("d-none", parent);
+  document.getElementById("parentBlock").classList.toggle("d-none", !parent);
+
+  // Password selalu kembali tersembunyi saat berpindah
+  document.querySelectorAll("[data-toggle-pw]").forEach((btn) => {
+    document.getElementById(btn.dataset.togglePw).type = "password";
+    btn.setAttribute("aria-pressed", "false");
+    btn.setAttribute("aria-label", "Tampilkan password");
+  });
+  document.getElementById("authPinError").classList.add("d-none");
+
+  if (parent) {
+    document.getElementById("authTitle").textContent = "Pantau belajar anak Anda";
+    document.getElementById("authSub").textContent = "Masukkan PIN dari tutor untuk melihat kehadiran, nilai, materi, dan tagihan anak.";
+    document.getElementById("authPinInput").focus();
+  } else {
+    showAuthTab("login");
+  }
+}
+
+// Orang tua: PIN dari tutor, lalu pindah ke halaman pemantauan
+async function handleParentPin(e) {
+  e.preventDefault();
+  const errorBox = document.getElementById("authPinError");
+  const btn = document.getElementById("authPinSubmit");
+  const pin = document.getElementById("authPinInput").value;
+  const fail = (msg) => {
+    errorBox.textContent = msg;
+    errorBox.classList.remove("d-none");
+  };
+  errorBox.classList.add("d-none");
+  if (pin.length < 4) return fail("Masukkan PIN yang lengkap.");
+
+  btn.disabled = true;
+  try {
+    const res = await fetch("/api/parent/login", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pin }),
+    });
+    let data = null;
+    try { data = await res.json(); } catch (err) { /* respons tanpa isi */ }
+    if (!res.ok) throw new Error(data && typeof data.detail === "string" ? data.detail : "PIN tidak valid.");
+    window.location.href = "/frontend/parent.html"; // tombol tetap nonaktif selama berpindah halaman
+  } catch (err) {
+    fail(err instanceof TypeError ? "Tidak bisa terhubung ke server. Pastikan server berjalan." : err.message);
+    btn.disabled = false;
+  }
 }
 
 async function handleLogin(e) {
@@ -1345,14 +1417,36 @@ function injectManageUi() {
   document.querySelectorAll("[data-auth-tab]").forEach((btn) => {
     btn.addEventListener("click", () => showAuthTab(btn.dataset.authTab));
   });
-  document.getElementById("showPwLogin").addEventListener("change", (e) => {
-    document.getElementById("loginPasswordInput").type = e.target.checked ? "text" : "password";
+  document.querySelectorAll(".role-card").forEach((btn) => {
+    btn.addEventListener("click", () => showAuthRole(btn.dataset.role));
   });
-  document.getElementById("regShowPw").addEventListener("change", (e) => {
-    const type = e.target.checked ? "text" : "password";
-    document.getElementById("regPassword").type = type;
-    document.getElementById("regPassword2").type = type;
+  document.addEventListener("click", (e) => {
+    const toggle = e.target.closest("[data-toggle-pw]");
+    if (!toggle) return;
+    const input = document.getElementById(toggle.dataset.togglePw);
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    toggle.setAttribute("aria-pressed", String(show));
+    toggle.setAttribute("aria-label", show ? "Sembunyikan password" : "Tampilkan password");
   });
+  const pinInput = document.getElementById("authPinInput");
+  pinInput.addEventListener("input", () => {
+    pinInput.value = pinInput.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  });
+  document.getElementById("authPinForm").addEventListener("submit", handleParentPin);
+
+  // ---- Halaman depan: pindah tampilan lewat alamat (#masuk, #daftar, #orang-tua) dan menu HP ----
+  window.addEventListener("hashchange", () => {
+    if (!currentUser) showLoggedOutView();
+  });
+  const burger = document.getElementById("landBurger");
+  const landMenu = document.getElementById("landMenu");
+  const setMenu = (open) => {
+    landMenu.classList.toggle("open", open);
+    burger.setAttribute("aria-expanded", String(open));
+  };
+  burger.addEventListener("click", () => setMenu(!landMenu.classList.contains("open")));
+  landMenu.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
 
   // Angka contoh dari desain awal tidak boleh terlihat sebagai data asli
   attendanceChart.data.datasets.forEach((ds) => { ds.data = [0, 0]; });
@@ -1547,13 +1641,14 @@ function injectManageUi() {
 
   // ---- Nilai: toolbar, ringkasan, daftar, dan modal ----
   const progressCanvas = document.getElementById("progressChart");
-  progressCanvas.insertAdjacentHTML("beforebegin", `
+  const progressBox = progressCanvas.closest(".chart-box-lg") || progressCanvas;
+  progressBox.insertAdjacentHTML("beforebegin", `
     <div class="d-flex flex-wrap gap-2 align-items-center mb-3" id="gradesToolbar">
       <select class="form-select form-select-sm w-auto" id="gradeStudentFilter"></select>
       <button class="btn btn-sm btn-olive rounded-pill" onclick="openGradeModal()">+ Input Nilai</button>
     </div>
   `);
-  progressCanvas.insertAdjacentHTML("afterend", `
+  progressBox.insertAdjacentHTML("afterend", `
     <div class="small fw-medium mt-3" id="gradesSummary"></div>
     <div class="table-responsive mt-2" style="max-height: 260px; overflow-y: auto;">
       <table class="table table-sm align-middle mb-0">
